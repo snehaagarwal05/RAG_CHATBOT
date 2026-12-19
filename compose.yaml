@@ -1,0 +1,13 @@
+services:
+  sift:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - sift-data:/app/data
+    environment:
+      SIFT_ENCODER: ${SIFT_ENCODER:-neural}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+volumes:
+  sift-data:

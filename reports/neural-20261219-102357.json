@@ -1,0 +1,1476 @@
+{
+  "metrics": {
+    "bm25": {
+      "hit1": 0.8125,
+      "recall": 0.90625,
+      "precision": 0.2,
+      "all5": 0.875
+    },
+    "vector": {
+      "hit1": 0.5625,
+      "recall": 0.90625,
+      "precision": 0.21250000000000002,
+      "all5": 0.875
+    },
+    "hybrid": {
+      "hit1": 0.8125,
+      "recall": 0.96875,
+      "precision": 0.225,
+      "all5": 0.9375
+    },
+    "rerank": {
+      "hit1": 0.9375,
+      "recall": 1.0,
+      "precision": 0.23750000000000002,
+      "all5": 1
+    }
+  },
+  "results": [
+    {
+      "id": "Q01",
+      "kind": "exact",
+      "question": "What is the CS-417 application deadline?",
+      "expected": "14 March 2027, 5 pm IST",
+      "pages": [
+        "CS-417/p1"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-417/p3",
+            "CS-471/p1",
+            "CS-417/p4"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p1",
+            "CS-417/p2",
+            "CS-471/p1",
+            "CS-417/p3",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-417/p3",
+            "CS-471/p1",
+            "CS-417/p4"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p1",
+            "CS-417/p2",
+            "CS-417/p3",
+            "CS-417/p4",
+            "CS-471/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 119.2,
+      "abstained": false,
+      "response": "Applications for CS-417 close on 14 March 2027 at 5 pm IST.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nApplication window\nApplications for CS-417 close on 14 March 2027 at 5 pm IST.\nThe portal records the submission time, not the time an applicant started the form.\nSave the confirmation number after submitting.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nApplication window\nApplications for CS-471 close on 19 March 2027 at 11 am IST.\nThe posting is separate from the data systems internship.\nSubmit the application using a college email address.\nRAG practice corpus / Sample data only Page 1 of 4"
+      ]
+    },
+    {
+      "id": "Q02",
+      "kind": "exact",
+      "question": "What is the CS-471 application deadline?",
+      "expected": "19 March 2027, 11 am IST",
+      "pages": [
+        "CS-471/p1"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-471/p1",
+            "CS-471/p2",
+            "CS-471/p3",
+            "CS-417/p2",
+            "CS-471/p4"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p1",
+            "CS-471/p1",
+            "CS-471/p2",
+            "CS-417/p2",
+            "CS-471/p3"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-471/p1",
+            "CS-471/p2",
+            "CS-417/p1",
+            "CS-471/p3",
+            "CS-417/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-471/p1",
+            "CS-471/p2",
+            "CS-471/p3",
+            "CS-471/p4",
+            "CS-417/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 108.2,
+      "abstained": false,
+      "response": "Applications for CS-471 close on 19 March 2027 at 11 am IST.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nApplication window\nApplications for CS-471 close on 19 March 2027 at 11 am IST.\nThe posting is separate from the data systems internship.\nSubmit the application using a college email address.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nOffer terms\nThe platform engineering internship pays INR 30,000 per month for six months.\nThe team works on site in Pune from Monday to Friday.\nRelocation expenses are not covered.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nApplication window\nApplications for CS-417 close on 14 March 2027 at 5 pm IST.\nThe portal records the submission time, not the time an applicant started the form.\nSave the confirmation number after submitting.\nRAG practice corpus / Sample data only Page 1 of 4"
+      ]
+    },
+    {
+      "id": "Q03",
+      "kind": "exact",
+      "question": "What is the minimum CGPA for CS-417?",
+      "expected": "7.5 out of 10",
+      "pages": [
+        "CS-417/p2"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-417/p2",
+            "AI-208/p2",
+            "CS-471/p2",
+            "CS-417/p3",
+            "CS-417/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p2",
+            "CS-471/p2",
+            "AI-208/p2",
+            "CS-417/p3",
+            "CS-417/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p2",
+            "AI-208/p2",
+            "CS-471/p2",
+            "CS-417/p3",
+            "CS-417/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p2",
+            "CS-471/p2",
+            "CS-417/p3",
+            "CS-417/p4",
+            "CS-417/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 90.8,
+      "abstained": false,
+      "response": "The minimum CGPA for CS-417 is 7.5 out of 10.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nApplication window\nApplications for CS-417 close on 14 March 2027 at 5 pm IST.\nThe portal records the submission time, not the time an applicant started the form.\nSave the confirmation number after submitting.\nRAG practice corpus / Sample data only Page 1 of 4"
+      ]
+    },
+    {
+      "id": "Q04",
+      "kind": "exact",
+      "question": "What is the minimum CGPA for CS-471?",
+      "expected": "8.0 out of 10",
+      "pages": [
+        "CS-471/p2"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-471/p2",
+            "AI-208/p2",
+            "CS-417/p2",
+            "CS-471/p1",
+            "CS-471/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-471/p2",
+            "CS-417/p2",
+            "AI-208/p2",
+            "CS-417/p3",
+            "CS-471/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-471/p2",
+            "AI-208/p2",
+            "CS-417/p2",
+            "CS-471/p1",
+            "CS-471/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-471/p2",
+            "CS-417/p2",
+            "CS-471/p4",
+            "CS-471/p3",
+            "CS-471/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 95.5,
+      "abstained": false,
+      "response": "The minimum CGPA for CS-471 is 8.0 out of 10.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nOffer terms\nThe platform engineering internship pays INR 30,000 per month for six months.\nThe team works on site in Pune from Monday to Friday.\nRelocation expenses are not covered.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nApplication window\nApplications for CS-471 close on 19 March 2027 at 11 am IST.\nThe posting is separate from the data systems internship.\nSubmit the application using a college email address.\nRAG practice corpus / Sample data only Page 1 of 4"
+      ]
+    },
+    {
+      "id": "Q05",
+      "kind": "exact",
+      "question": "How many words can the AI-208 abstract contain?",
+      "expected": "At most 200 words",
+      "pages": [
+        "AI-208/p1"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "AI-208/p1",
+            "AI-208/p3",
+            "AI-208/p2",
+            "AI-208/p4"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "AI-208/p1",
+            "AI-208/p3",
+            "AI-208/p2",
+            "AI-208/p4",
+            "CS-417/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "AI-208/p1",
+            "AI-208/p3",
+            "AI-208/p2",
+            "AI-208/p4",
+            "CS-417/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "AI-208/p1",
+            "AI-208/p3",
+            "AI-208/p2",
+            "AI-208/p4",
+            "CS-417/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 89.5,
+      "abstained": false,
+      "response": "Upload a working project link and an abstract of at most 200 words.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nApplication window\nApplications for AI-208 close on 14 March 2027 at noon IST.\nUpload a working project link and an abstract of at most 200 words.\nA confirmation email follows a successful submission.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nAssessment\nThe AI-208 take-home task is to compare two retrieval methods.\nSubmit a public repository and a two-page report within 48 hours.\nInclude a table of retrieval errors.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nEligibility\nStudents graduating in 2027 from any engineering branch may apply for AI-208.\nThere is no minimum CGPA.\nApplicants must have built a document retrieval project in Python.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nOffer terms\nThe search engineering fellowship pays INR 27,000 per month for three months.\nThis position is fully remote.\nEach fellow meets a mentor online every Friday.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4"
+      ]
+    },
+    {
+      "id": "Q06",
+      "kind": "exact",
+      "question": "How long is the coding assessment for CS-417?",
+      "expected": "75 minutes",
+      "pages": [
+        "CS-417/p3"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-417/p3",
+            "CS-417/p2",
+            "CS-417/p1",
+            "AI-208/p3",
+            "CS-471/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p3",
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-471/p3",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p3",
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-471/p3",
+            "AI-208/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p3",
+            "CS-417/p4",
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-471/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 84.5,
+      "abstained": false,
+      "response": "The CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nApplication window\nApplications for CS-417 close on 14 March 2027 at 5 pm IST.\nThe portal records the submission time, not the time an applicant started the form.\nSave the confirmation number after submitting.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4"
+      ]
+    },
+    {
+      "id": "Q07",
+      "kind": "paraphrase",
+      "question": "Which weekdays do I need to commute to the Kolkata office?",
+      "expected": "Tuesdays and Thursdays",
+      "pages": [
+        "CS-417/p4"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-417/p4"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p4",
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-471/p2",
+            "CS-471/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p4",
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-471/p2",
+            "CS-471/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p4",
+            "CS-471/p4",
+            "CS-471/p3",
+            "CS-417/p2",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 89.7,
+      "abstained": false,
+      "response": "The Orbit internship pays INR 24,000 per month for four months. The team meets at the Kolkata office on Tuesdays and Thursdays. The other three weekdays are remote.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nOffer terms\nThe platform engineering internship pays INR 30,000 per month for six months.\nThe team works on site in Pune from Monday to Friday.\nRelocation expenses are not covered.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4"
+      ]
+    },
+    {
+      "id": "Q08",
+      "kind": "paraphrase",
+      "question": "Can a mechanical engineering student apply for the Cedar fellowship?",
+      "expected": "Yes, any engineering branch, graduating in 2027 with a Python document retrieval project",
+      "pages": [
+        "AI-208/p2"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "AI-208/p2",
+            "AI-208/p4",
+            "AI-208/p3",
+            "AI-208/p1",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "AI-208/p4",
+            "AI-208/p2",
+            "AI-208/p1",
+            "CS-471/p2",
+            "CS-471/p4"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "AI-208/p2",
+            "AI-208/p4",
+            "AI-208/p1",
+            "AI-208/p3",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "AI-208/p2",
+            "AI-208/p1",
+            "AI-208/p4",
+            "AI-208/p3",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 101.7,
+      "abstained": false,
+      "response": "Students graduating in 2027 from any engineering branch may apply for AI-208. There is no minimum CGPA. Applicants must have built a document retrieval project in Python.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nEligibility\nStudents graduating in 2027 from any engineering branch may apply for AI-208.\nThere is no minimum CGPA.\nApplicants must have built a document retrieval project in Python.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nApplication window\nApplications for AI-208 close on 14 March 2027 at noon IST.\nUpload a working project link and an abstract of at most 200 words.\nA confirmation email follows a successful submission.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nOffer terms\nThe search engineering fellowship pays INR 27,000 per month for three months.\nThis position is fully remote.\nEach fellow meets a mentor online every Friday.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nAssessment\nThe AI-208 take-home task is to compare two retrieval methods.\nSubmit a public repository and a two-page report within 48 hours.\nInclude a table of retrieval errors.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4"
+      ]
+    },
+    {
+      "id": "Q09",
+      "kind": "paraphrase",
+      "question": "Which internship tests my understanding of networks?",
+      "expected": "Platform engineering, CS-471",
+      "pages": [
+        "CS-471/p3"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-471/p3",
+            "CS-417/p4",
+            "CS-471/p1",
+            "CS-471/p4",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-471/p4",
+            "CS-417/p4",
+            "CS-471/p3",
+            "AI-208/p4",
+            "CS-471/p1"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-471/p3",
+            "CS-417/p4",
+            "CS-471/p4",
+            "CS-471/p1",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-471/p3",
+            "CS-417/p3",
+            "CS-417/p2",
+            "CS-471/p1",
+            "CS-417/p4"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 124.2,
+      "abstained": false,
+      "response": "The CS-471 platform engineering test lasts 60 minutes. It covers operating systems and networks.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nApplication window\nApplications for CS-471 close on 19 March 2027 at 11 am IST.\nThe posting is separate from the data systems internship.\nSubmit the application using a college email address.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4"
+      ]
+    },
+    {
+      "id": "Q10",
+      "kind": "paraphrase",
+      "question": "What must I hand in for the search fellowship take-home exercise?",
+      "expected": "Public repository and two-page report with a retrieval error table, within 48 hours",
+      "pages": [
+        "AI-208/p3"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "AI-208/p3",
+            "AI-208/p2",
+            "AI-208/p4",
+            "AI-208/p1",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "AI-208/p3",
+            "AI-208/p4",
+            "AI-208/p1",
+            "AI-208/p2",
+            "CS-471/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "AI-208/p3",
+            "AI-208/p4",
+            "AI-208/p2",
+            "AI-208/p1",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "AI-208/p3",
+            "AI-208/p4",
+            "AI-208/p2",
+            "AI-208/p1",
+            "CS-417/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 151.7,
+      "abstained": false,
+      "response": "The AI-208 take-home task is to compare two retrieval methods. Submit a public repository and a two-page report within 48 hours. Include a table of retrieval errors.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nAssessment\nThe AI-208 take-home task is to compare two retrieval methods.\nSubmit a public repository and a two-page report within 48 hours.\nInclude a table of retrieval errors.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nOffer terms\nThe search engineering fellowship pays INR 27,000 per month for three months.\nThis position is fully remote.\nEach fellow meets a mentor online every Friday.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nEligibility\nStudents graduating in 2027 from any engineering branch may apply for AI-208.\nThere is no minimum CGPA.\nApplicants must have built a document retrieval project in Python.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nApplication window\nApplications for AI-208 close on 14 March 2027 at noon IST.\nUpload a working project link and an abstract of at most 200 words.\nA confirmation email follows a successful submission.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4"
+      ]
+    },
+    {
+      "id": "Q11",
+      "kind": "hinglish",
+      "question": "AI-208 mein ghar se kaam kar sakti hu kya?",
+      "expected": "Yes, fully remote",
+      "pages": [
+        "AI-208/p4"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "AI-208/p3",
+            "AI-208/p2",
+            "AI-208/p1",
+            "AI-208/p4"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "AI-208/p1",
+            "AI-208/p2",
+            "AI-208/p3",
+            "CS-417/p1",
+            "CS-417/p4"
+          ],
+          "hit1": 0,
+          "recall": 0.0,
+          "precision": 0.0,
+          "all5": 0
+        },
+        "hybrid": {
+          "pages": [
+            "AI-208/p3",
+            "AI-208/p1",
+            "AI-208/p2",
+            "AI-208/p4",
+            "CS-417/p1"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "AI-208/p3",
+            "AI-208/p1",
+            "AI-208/p2",
+            "AI-208/p4",
+            "CS-471/p4"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 160.6,
+      "abstained": false,
+      "response": "This position is fully remote.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nAssessment\nThe AI-208 take-home task is to compare two retrieval methods.\nSubmit a public repository and a two-page report within 48 hours.\nInclude a table of retrieval errors.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nApplication window\nApplications for AI-208 close on 14 March 2027 at noon IST.\nUpload a working project link and an abstract of at most 200 words.\nA confirmation email follows a successful submission.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nEligibility\nStudents graduating in 2027 from any engineering branch may apply for AI-208.\nThere is no minimum CGPA.\nApplicants must have built a document retrieval project in Python.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nOffer terms\nThe search engineering fellowship pays INR 27,000 per month for three months.\nThis position is fully remote.\nEach fellow meets a mentor online every Friday.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nOffer terms\nThe platform engineering internship pays INR 30,000 per month for six months.\nThe team works on site in Pune from Monday to Friday.\nRelocation expenses are not covered.\nRAG practice corpus / Sample data only Page 4 of 4"
+      ]
+    },
+    {
+      "id": "Q12",
+      "kind": "hinglish",
+      "question": "CS-471 ke liye Pune shift hone ka kharcha company degi?",
+      "expected": "No relocation reimbursement",
+      "pages": [
+        "CS-471/p4"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-471/p4",
+            "CS-471/p2",
+            "CS-471/p1",
+            "CS-471/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-471/p1",
+            "CS-417/p1",
+            "CS-471/p4",
+            "CS-417/p3",
+            "CS-417/p4"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-471/p4",
+            "CS-471/p1",
+            "CS-471/p3",
+            "CS-471/p2",
+            "CS-417/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-471/p4",
+            "CS-471/p3",
+            "CS-471/p1",
+            "CS-471/p2",
+            "CS-417/p4"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 183.5,
+      "abstained": false,
+      "response": "The platform engineering internship pays INR 30,000 per month for six months. The team works on site in Pune from Monday to Friday. Relocation expenses are not covered.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nOffer terms\nThe platform engineering internship pays INR 30,000 per month for six months.\nThe team works on site in Pune from Monday to Friday.\nRelocation expenses are not covered.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nApplication window\nApplications for CS-471 close on 19 March 2027 at 11 am IST.\nThe posting is separate from the data systems internship.\nSubmit the application using a college email address.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4"
+      ]
+    },
+    {
+      "id": "Q13",
+      "kind": "hinglish",
+      "question": "CS-417 mein active backlog chalega kya?",
+      "expected": "No active backlogs at application",
+      "pages": [
+        "CS-417/p2"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-417/p2",
+            "CS-417/p3",
+            "CS-417/p1",
+            "CS-417/p4"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p1",
+            "CS-417/p3",
+            "CS-417/p2",
+            "CS-471/p1",
+            "CS-417/p4"
+          ],
+          "hit1": 0,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-417/p3",
+            "CS-417/p4",
+            "CS-471/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p2",
+            "CS-417/p3",
+            "CS-417/p1",
+            "CS-417/p4",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.2,
+          "all5": 1
+        }
+      },
+      "elapsed": 141.5,
+      "abstained": false,
+      "response": "Applicants must have no active backlogs at the time of application.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nApplication window\nApplications for CS-417 close on 14 March 2027 at 5 pm IST.\nThe portal records the submission time, not the time an applicant started the form.\nSave the confirmation number after submitting.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4"
+      ]
+    },
+    {
+      "id": "Q14",
+      "kind": "compare",
+      "question": "Compare the monthly stipends for CS-417 and CS-471.",
+      "expected": "INR 24,000 vs INR 30,000 respectively",
+      "pages": [
+        "CS-417/p4",
+        "CS-471/p4"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-471/p2",
+            "CS-417/p3",
+            "CS-417/p2",
+            "CS-471/p1",
+            "CS-471/p3"
+          ],
+          "hit1": 0,
+          "recall": 0.0,
+          "precision": 0.0,
+          "all5": 0
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p2",
+            "CS-417/p4",
+            "CS-417/p1",
+            "CS-417/p3",
+            "CS-471/p2"
+          ],
+          "hit1": 0,
+          "recall": 0.5,
+          "precision": 0.2,
+          "all5": 0
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p2",
+            "CS-471/p2",
+            "CS-417/p3",
+            "CS-417/p4",
+            "CS-417/p1"
+          ],
+          "hit1": 0,
+          "recall": 0.5,
+          "precision": 0.2,
+          "all5": 0
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p4",
+            "CS-471/p4",
+            "CS-417/p2",
+            "CS-471/p2",
+            "CS-471/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.4,
+          "all5": 1
+        }
+      },
+      "elapsed": 101.1,
+      "abstained": false,
+      "response": "The Orbit internship pays INR 24,000 per month for four months. The platform engineering internship pays INR 30,000 per month for six months.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nOffer terms\nThe platform engineering internship pays INR 30,000 per month for six months.\nThe team works on site in Pune from Monday to Friday.\nRelocation expenses are not covered.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4"
+      ]
+    },
+    {
+      "id": "Q15",
+      "kind": "compare",
+      "question": "Which closes earlier on 14 March, CS-417 or AI-208, and by how much?",
+      "expected": "AI-208 by 5 hours, noon vs 5 pm IST",
+      "pages": [
+        "CS-417/p1",
+        "AI-208/p1"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "AI-208/p1",
+            "CS-417/p1",
+            "AI-208/p3",
+            "AI-208/p2",
+            "CS-417/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.4,
+          "all5": 1
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p1",
+            "AI-208/p1",
+            "CS-471/p1",
+            "CS-417/p2",
+            "CS-417/p3"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.4,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "AI-208/p1",
+            "CS-417/p1",
+            "AI-208/p3",
+            "CS-471/p1",
+            "CS-417/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.4,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p1",
+            "AI-208/p1",
+            "CS-417/p4",
+            "AI-208/p4",
+            "CS-417/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.4,
+          "all5": 1
+        }
+      },
+      "elapsed": 139.7,
+      "abstained": false,
+      "response": "Applications for CS-417 close on 14 March 2027 at 5 pm IST. The portal records the submission time, not the time an applicant started the form. Save the confirmation number after submitting. Applications for AI-208 close on 14 March 2027 at noon IST. Upload a working project link and an abstract of at most 200 words. A confirmation email follows a successful submission.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nApplication window\nApplications for CS-417 close on 14 March 2027 at 5 pm IST.\nThe portal records the submission time, not the time an applicant started the form.\nSave the confirmation number after submitting.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nApplication window\nApplications for AI-208 close on 14 March 2027 at noon IST.\nUpload a working project link and an abstract of at most 200 words.\nA confirmation email follows a successful submission.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nOffer terms\nThe search engineering fellowship pays INR 27,000 per month for three months.\nThis position is fully remote.\nEach fellow meets a mentor online every Friday.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4"
+      ]
+    },
+    {
+      "id": "Q16",
+      "kind": "compare",
+      "question": "Which programming language is permitted in both Orbit coding tests?",
+      "expected": "Java",
+      "pages": [
+        "CS-417/p3",
+        "CS-471/p3"
+      ],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-417/p3",
+            "CS-417/p4",
+            "CS-471/p2",
+            "CS-417/p2",
+            "CS-471/p1"
+          ],
+          "hit1": 1,
+          "recall": 0.5,
+          "precision": 0.2,
+          "all5": 0
+        },
+        "vector": {
+          "pages": [
+            "CS-471/p3",
+            "CS-417/p3",
+            "CS-417/p4",
+            "CS-417/p2",
+            "CS-471/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.4,
+          "all5": 1
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p3",
+            "CS-417/p4",
+            "CS-471/p3",
+            "CS-471/p2",
+            "CS-417/p2"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.4,
+          "all5": 1
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p3",
+            "CS-471/p3",
+            "CS-417/p2",
+            "CS-471/p2",
+            "CS-471/p1"
+          ],
+          "hit1": 1,
+          "recall": 1.0,
+          "precision": 0.4,
+          "all5": 1
+        }
+      },
+      "elapsed": 122.6,
+      "abstained": false,
+      "response": "The CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing. Candidates may use Python or Java. Shortlisted candidates will receive a link by email. The CS-471 platform engineering test lasts 60 minutes. It covers operating systems and networks. Candidates may use C++ or Java. The same test link cannot be used twice.",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nApplication window\nApplications for CS-471 close on 19 March 2027 at 11 am IST.\nThe posting is separate from the data systems internship.\nSubmit the application using a college email address.\nRAG practice corpus / Sample data only Page 1 of 4"
+      ]
+    },
+    {
+      "id": "Q17",
+      "kind": "unknown",
+      "question": "What is the PPO conversion rate for CS-417?",
+      "expected": "Not specified",
+      "pages": [],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-417/p3",
+            "CS-417/p2",
+            "CS-417/p1",
+            "CS-417/p4"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p2",
+            "CS-471/p2",
+            "CS-417/p1",
+            "CS-417/p3",
+            "CS-471/p3"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p2",
+            "CS-417/p3",
+            "CS-417/p1",
+            "CS-417/p4",
+            "CS-471/p2"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p2",
+            "CS-417/p4",
+            "CS-417/p3",
+            "CS-417/p1",
+            "CS-471/p2"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        }
+      },
+      "elapsed": 126.7,
+      "abstained": true,
+      "response": "",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nApplication window\nApplications for CS-417 close on 14 March 2027 at 5 pm IST.\nThe portal records the submission time, not the time an applicant started the form.\nSave the confirmation number after submitting.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4"
+      ]
+    },
+    {
+      "id": "Q18",
+      "kind": "unknown",
+      "question": "Who is the hiring manager for AI-208?",
+      "expected": "Not specified",
+      "pages": [],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "AI-208/p3",
+            "AI-208/p2",
+            "AI-208/p1",
+            "AI-208/p4"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "vector": {
+          "pages": [
+            "AI-208/p1",
+            "AI-208/p2",
+            "AI-208/p4",
+            "AI-208/p3",
+            "CS-471/p1"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "hybrid": {
+          "pages": [
+            "AI-208/p1",
+            "AI-208/p2",
+            "AI-208/p3",
+            "AI-208/p4",
+            "CS-471/p1"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "rerank": {
+          "pages": [
+            "AI-208/p4",
+            "AI-208/p2",
+            "AI-208/p1",
+            "AI-208/p3",
+            "CS-417/p4"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        }
+      },
+      "elapsed": 111.5,
+      "abstained": true,
+      "response": "",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nOffer terms\nThe search engineering fellowship pays INR 27,000 per month for three months.\nThis position is fully remote.\nEach fellow meets a mentor online every Friday.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nEligibility\nStudents graduating in 2027 from any engineering branch may apply for AI-208.\nThere is no minimum CGPA.\nApplicants must have built a document retrieval project in Python.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nApplication window\nApplications for AI-208 close on 14 March 2027 at noon IST.\nUpload a working project link and an abstract of at most 200 words.\nA confirmation email follows a successful submission.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / CEDAR / AI-208 Search Engineering Fellowship\nAssessment\nThe AI-208 take-home task is to compare two retrieval methods.\nSubmit a public repository and a two-page report within 48 hours.\nInclude a table of retrieval errors.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4"
+      ]
+    },
+    {
+      "id": "Q19",
+      "kind": "unknown",
+      "question": "What is the exact joining date of CS-471?",
+      "expected": "Not specified",
+      "pages": [],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-471/p2",
+            "CS-471/p1",
+            "CS-471/p3",
+            "CS-471/p4"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p1",
+            "CS-471/p1",
+            "CS-417/p3",
+            "CS-471/p3",
+            "CS-417/p2"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "hybrid": {
+          "pages": [
+            "CS-471/p1",
+            "CS-471/p2",
+            "CS-471/p3",
+            "CS-471/p4",
+            "CS-417/p1"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "rerank": {
+          "pages": [
+            "CS-471/p1",
+            "CS-471/p2",
+            "CS-471/p4",
+            "CS-471/p3",
+            "CS-417/p1"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        }
+      },
+      "elapsed": 111.8,
+      "abstained": true,
+      "response": "",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nApplication window\nApplications for CS-471 close on 19 March 2027 at 11 am IST.\nThe posting is separate from the data systems internship.\nSubmit the application using a college email address.\nRAG practice corpus / Sample data only Page 1 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nOffer terms\nThe platform engineering internship pays INR 30,000 per month for six months.\nThe team works on site in Pune from Monday to Friday.\nRelocation expenses are not covered.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nApplication window\nApplications for CS-417 close on 14 March 2027 at 5 pm IST.\nThe portal records the submission time, not the time an applicant started the form.\nSave the confirmation number after submitting.\nRAG practice corpus / Sample data only Page 1 of 4"
+      ]
+    },
+    {
+      "id": "Q20",
+      "kind": "unknown",
+      "question": "Does the Kolkata office provide free lunch?",
+      "expected": "Not specified",
+      "pages": [],
+      "scores": {
+        "bm25": {
+          "pages": [
+            "CS-417/p4"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "vector": {
+          "pages": [
+            "CS-417/p4",
+            "CS-471/p4",
+            "CS-417/p1",
+            "CS-417/p3",
+            "CS-471/p1"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "hybrid": {
+          "pages": [
+            "CS-417/p4",
+            "CS-471/p4",
+            "CS-417/p1",
+            "CS-417/p3",
+            "CS-471/p1"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        },
+        "rerank": {
+          "pages": [
+            "CS-417/p4",
+            "CS-417/p2",
+            "CS-471/p3",
+            "CS-471/p2",
+            "CS-417/p3"
+          ],
+          "hit1": null,
+          "recall": null,
+          "precision": null,
+          "all5": null
+        }
+      },
+      "elapsed": 94.3,
+      "abstained": true,
+      "response": "",
+      "contexts": [
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nOffer terms\nThe Orbit internship pays INR 24,000 per month for four months.\nThe team meets at the Kolkata office on Tuesdays and Thursdays.\nThe other three weekdays are remote.\nRAG practice corpus / Sample data only Page 4 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nEligibility\nStudents completing a CSE or IT degree in 2027 may apply.\nThe minimum CGPA for CS-417 is 7.5 out of 10.\nApplicants must have no active backlogs at the time of application.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nAssessment\nThe CS-471 platform engineering test lasts 60 minutes.\nIt covers operating systems and networks.\nCandidates may use C++ or Java.\nThe same test link cannot be used twice.\nRAG practice corpus / Sample data only Page 3 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-471 Platform Engineering Internship\nEligibility\nThe minimum CGPA for CS-471 is 8.0 out of 10.\nCSE students graduating in 2027 may apply.\nCandidates must attach a transcript and a short project summary.\nRAG practice corpus / Sample data only Page 2 of 4",
+        "FICTIONAL TEST NOTICE / ORBIT / CS-417 Data Systems Internship\nAssessment\nThe CS-417 coding assessment runs for 75 minutes and covers SQL joins and indexing.\nCandidates may use Python or Java.\nShortlisted candidates will receive a link by email.\nRAG practice corpus / Sample data only Page 3 of 4"
+      ]
+    }
+  ],
+  "mode": "neural",
+  "median": 111.7,
+  "n": 16,
+  "unknown": 4,
+  "refusals": 4,
+  "missed": 0
+}

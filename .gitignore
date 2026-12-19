@@ -1,29 +1,25 @@
-# Node
-node_modules/
-**/node_modules/
-
-# Environment variables
+# Private settings and local document stores
 .env
 .env.*
-**/.env
-**/.env.*
-
-# Python
-__pycache__/
-**/__pycache__/
-*.pyc
-*.pyo
+!.env.example
+data/
 *.pkl
+*.db
+*.db-*
+*.sqlite*
+*.log
+ragas_results*.json
 
-# Virtual environment
+# Environments, caches and generated local files
 venv/
-.venv/
-**/venv/
-**/.venv/
-
-# Build
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+node_modules/
 dist/
 build/
-
-# VS Code
 .vscode/
+.DS_Store
+Thumbs.db

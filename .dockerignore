@@ -1,0 +1,11 @@
+*
+!Dockerfile
+!requirements*.txt
+!backend/
+!backend/*.py
+!sample/
+!sample/*.json
+!sample/*.pdf
+!web/
+!web/**
+**/__pycache__

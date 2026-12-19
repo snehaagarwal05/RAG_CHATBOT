@@ -1,0 +1,177 @@
+[
+  {
+    "id": "Q01",
+    "kind": "exact",
+    "question": "What is the CS-417 application deadline?",
+    "expected": "14 March 2027, 5 pm IST",
+    "pages": [
+      "CS-417/p1"
+    ]
+  },
+  {
+    "id": "Q02",
+    "kind": "exact",
+    "question": "What is the CS-471 application deadline?",
+    "expected": "19 March 2027, 11 am IST",
+    "pages": [
+      "CS-471/p1"
+    ]
+  },
+  {
+    "id": "Q03",
+    "kind": "exact",
+    "question": "What is the minimum CGPA for CS-417?",
+    "expected": "7.5 out of 10",
+    "pages": [
+      "CS-417/p2"
+    ]
+  },
+  {
+    "id": "Q04",
+    "kind": "exact",
+    "question": "What is the minimum CGPA for CS-471?",
+    "expected": "8.0 out of 10",
+    "pages": [
+      "CS-471/p2"
+    ]
+  },
+  {
+    "id": "Q05",
+    "kind": "exact",
+    "question": "How many words can the AI-208 abstract contain?",
+    "expected": "At most 200 words",
+    "pages": [
+      "AI-208/p1"
+    ]
+  },
+  {
+    "id": "Q06",
+    "kind": "exact",
+    "question": "How long is the coding assessment for CS-417?",
+    "expected": "75 minutes",
+    "pages": [
+      "CS-417/p3"
+    ]
+  },
+  {
+    "id": "Q07",
+    "kind": "paraphrase",
+    "question": "Which weekdays do I need to commute to the Kolkata office?",
+    "expected": "Tuesdays and Thursdays",
+    "pages": [
+      "CS-417/p4"
+    ]
+  },
+  {
+    "id": "Q08",
+    "kind": "paraphrase",
+    "question": "Can a mechanical engineering student apply for the Cedar fellowship?",
+    "expected": "Yes, any engineering branch, graduating in 2027 with a Python document retrieval project",
+    "pages": [
+      "AI-208/p2"
+    ]
+  },
+  {
+    "id": "Q09",
+    "kind": "paraphrase",
+    "question": "Which internship tests my understanding of networks?",
+    "expected": "Platform engineering, CS-471",
+    "pages": [
+      "CS-471/p3"
+    ]
+  },
+  {
+    "id": "Q10",
+    "kind": "paraphrase",
+    "question": "What must I hand in for the search fellowship take-home exercise?",
+    "expected": "Public repository and two-page report with a retrieval error table, within 48 hours",
+    "pages": [
+      "AI-208/p3"
+    ]
+  },
+  {
+    "id": "Q11",
+    "kind": "hinglish",
+    "question": "AI-208 mein ghar se kaam kar sakti hu kya?",
+    "expected": "Yes, fully remote",
+    "pages": [
+      "AI-208/p4"
+    ]
+  },
+  {
+    "id": "Q12",
+    "kind": "hinglish",
+    "question": "CS-471 ke liye Pune shift hone ka kharcha company degi?",
+    "expected": "No relocation reimbursement",
+    "pages": [
+      "CS-471/p4"
+    ]
+  },
+  {
+    "id": "Q13",
+    "kind": "hinglish",
+    "question": "CS-417 mein active backlog chalega kya?",
+    "expected": "No active backlogs at application",
+    "pages": [
+      "CS-417/p2"
+    ]
+  },
+  {
+    "id": "Q14",
+    "kind": "compare",
+    "question": "Compare the monthly stipends for CS-417 and CS-471.",
+    "expected": "INR 24,000 vs INR 30,000 respectively",
+    "pages": [
+      "CS-417/p4",
+      "CS-471/p4"
+    ]
+  },
+  {
+    "id": "Q15",
+    "kind": "compare",
+    "question": "Which closes earlier on 14 March, CS-417 or AI-208, and by how much?",
+    "expected": "AI-208 by 5 hours, noon vs 5 pm IST",
+    "pages": [
+      "CS-417/p1",
+      "AI-208/p1"
+    ]
+  },
+  {
+    "id": "Q16",
+    "kind": "compare",
+    "question": "Which programming language is permitted in both Orbit coding tests?",
+    "expected": "Java",
+    "pages": [
+      "CS-417/p3",
+      "CS-471/p3"
+    ]
+  },
+  {
+    "id": "Q17",
+    "kind": "unknown",
+    "question": "What is the PPO conversion rate for CS-417?",
+    "expected": "Not specified",
+    "pages": []
+  },
+  {
+    "id": "Q18",
+    "kind": "unknown",
+    "question": "Who is the hiring manager for AI-208?",
+    "expected": "Not specified",
+    "pages": []
+  },
+  {
+    "id": "Q19",
+    "kind": "unknown",
+    "question": "What is the exact joining date of CS-471?",
+    "expected": "Not specified",
+    "pages": []
+  },
+  {
+    "id": "Q20",
+    "kind": "unknown",
+    "question": "Does the Kolkata office provide free lunch?",
+    "expected": "Not specified",
+    "pages": []
+  }
+]
