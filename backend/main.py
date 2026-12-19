@@ -1,161 +1,224 @@
+import asyncio
 import os
-import pickle
+import re
+import time
 import uuid
-from typing import List, Optional
+from contextlib import asynccontextmanager
+from importlib.util import find_spec
+from pathlib import Path
+from urllib.parse import urlparse
 
-import numpy as np
-from fastapi import FastAPI, UploadFile, File, Form, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
-import google.generativeai as genai
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from .documents import MAX_BYTES, TESS, page_png
+from .evaluate import evaluate, seed
+from .search import Model, generated, local_answer, ranking, rewrite
+from .store import Store
+
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
+DATA = Path(os.getenv("SIFT_DATA", ROOT / "data"))
+CACHE = Path(os.getenv("SIFT_MODELS", DATA / "models"))
+MODE = os.getenv("SIFT_ENCODER", "neural")
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 
 
-from utils.extract import extract_text
-from utils.chunk import chunk_text
+@asynccontextmanager
+async def lifespan(app):
+    model = Model(MODE, CACHE)
+    app.state.store = Store(DATA / MODE, model)
+    try:
+        yield
+    finally:
+        app.state.store.close()
 
-load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-if not GEMINI_API_KEY:
-    raise RuntimeError("Set GEMINI_API_KEY in backend/.env (copy .env.example)")
-
-genai.configure(api_key=GEMINI_API_KEY)
-
-# Update these if Google renames/deprecates a model on your account.
-EMBED_MODEL = "models/gemini-embedding-001"
-CHAT_MODEL = "gemini-3.1-flash-lite"
-
-app = FastAPI(title="Mini RAG Chatbot")
-
+app = FastAPI(title="Sift", lifespan=lifespan)
 app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    TrustedHostMiddleware,
+    allowed_hosts=["localhost", "127.0.0.1", "testserver", "[::1]"],
 )
 
-# In-memory vector store (demo-scale only — resets on restart):
-# { doc_id: {"name": str, "chunks": [str], "embeddings": np.ndarray} }
-# In-memory vector store, backed by a pickle file on disk so uploads survive
-# server restarts (demo-scale only — swap for a real vector DB for production):
-# { doc_id: {"name": str, "chunks": [str], "embeddings": np.ndarray} }
-DATA_FILE = os.path.join(os.path.dirname(__file__), "docs_store.pkl")
 
-
-def load_docs() -> dict:
-    if os.path.exists(DATA_FILE):
-        with open(DATA_FILE, "rb") as f:
-            return pickle.load(f)
-    return {}
-
-
-def save_docs():
-    with open(DATA_FILE, "wb") as f:
-        pickle.dump(DOCS, f)
-
-
-DOCS: dict = load_docs()
-
-
-def embed_texts(texts: List[str], task_type: str) -> np.ndarray:
-    vectors = []
-    for t in texts:
-        res = genai.embed_content(model=EMBED_MODEL, content=t, task_type=task_type)
-        vectors.append(res["embedding"])
-    return np.array(vectors, dtype="float32")
-
-
-@app.post("/upload")
-async def upload_doc(file: UploadFile = File(...)):
-    raw = await file.read()
-    try:
-        text = extract_text(file.filename, raw)
-    except ValueError as e:
-        raise HTTPException(400, str(e))
-
-    if not text.strip():
-        raise HTTPException(400, "No extractable text found in this file.")
-
-    chunks = chunk_text(text)
-    if not chunks:
-        raise HTTPException(400, "Could not split this file into any chunks.")
-
-    embeddings = embed_texts(chunks, task_type="retrieval_document")
-
-    doc_id = str(uuid.uuid4())[:8]
-    DOCS[doc_id] = {"name": file.filename, "chunks": chunks, "embeddings": embeddings}
-    save_docs()
-    return {"doc_id": doc_id, "filename": file.filename, "chunks": len(chunks)}
-
-
-@app.get("/documents")
-def list_documents():
-    return [
-        {"doc_id": doc_id, "filename": d["name"], "chunks": len(d["chunks"])}
-        for doc_id, d in DOCS.items()
-    ]
-
-
-def retrieve(query_vec: np.ndarray, doc_ids: List[str], top_k: int = 5):
-    results = []
-    for doc_id in doc_ids:
-        d = DOCS.get(doc_id)
-        if not d or len(d["chunks"]) == 0:
-            continue
-        sims = d["embeddings"] @ query_vec / (
-            np.linalg.norm(d["embeddings"], axis=1) * np.linalg.norm(query_vec) + 1e-8
+@app.middleware("http")
+async def scope(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if origin and urlparse(origin).netloc != request.headers.get("host"):
+        return JSONResponse(
+            {"detail": "Use the same address for the app and API."}, 403
         )
-        for idx, score in enumerate(sims):
-            results.append((float(score), d["name"], d["chunks"][idx]))
-    results.sort(key=lambda x: x[0], reverse=True)
-    return results[:top_k]
+    length = request.headers.get("content-length")
+    if length and (not length.isdecimal() or int(length) > MAX_BYTES + 65536):
+        return JSONResponse({"detail": "Maximum file size is 15 MB."}, 413)
+    cookie = request.cookies.get("sift_space", "")
+    owner = cookie if re.fullmatch("[0-9a-f]{32}", cookie) else uuid.uuid4().hex
+    request.state.owner = owner
+    res = await call_next(request)
+    if owner != cookie:
+        res.set_cookie(
+            "sift_space",
+            owner,
+            max_age=31536000,
+            httponly=True,
+            samesite="strict",
+            secure=request.url.scheme == "https",
+        )
+    res.headers["X-Content-Type-Options"] = "nosniff"
+    res.headers["Referrer-Policy"] = "no-referrer"
+    res.headers["Content-Security-Policy"] = (
+        "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'"
+    )
+    if request.url.path.startswith("/api/"):
+        res.headers["Cache-Control"] = "no-store"
+    return res
 
 
-@app.delete("/documents/{doc_id}")
-def delete_document(doc_id: str):
-    if doc_id not in DOCS:
-        raise HTTPException(404, "Document not found.")
-    del DOCS[doc_id]
-    save_docs()
-    return {"deleted": doc_id}
+@app.exception_handler(ValueError)
+async def invalid(request, exc):
+    return JSONResponse({"detail": str(exc)[:240]}, 422)
 
-@app.post("/chat")
-async def chat(message: str = Form(...), doc_ids: Optional[str] = Form(None)):
-    if not DOCS:
-        raise HTTPException(400, "Upload at least one document first.")
 
-    if not doc_ids or doc_ids == "all":
-        selected = list(DOCS.keys())
+@app.exception_handler(KeyError)
+async def missing(request, exc):
+    return JSONResponse({"detail": "This source is no longer available."}, 404)
+
+
+@app.get("/api/info")
+def info(req: Request):
+    return {
+        "mode": MODE,
+        "gemini": bool(os.getenv("GEMINI_API_KEY")),
+        "ocr": bool(TESS),
+        "judge": bool(find_spec("ragas") and os.getenv("GEMINI_API_KEY")),
+        "documents": app.state.store.documents(req.state.owner),
+    }
+
+
+@app.post("/api/sample")
+def example(req: Request):
+    ids = seed(app.state.store, req.state.owner)
+    return {**info(req), "sample_ids": ids}
+
+
+@app.post("/api/documents")
+def upload(req: Request, file: UploadFile = File(...)):
+    name = (file.filename or "untitled").replace("\\", "/").split("/")[-1][:190]
+    raw = file.file.read(MAX_BYTES + 1)
+    try:
+        key = app.state.store.add(req.state.owner, name, raw)
+    except ValueError:
+        raise
+    except Exception as err:
+        raise HTTPException(
+            422,
+            "Could not process this file. Check the format and embedding configuration.",
+        ) from err
+    return {**info(req), "id": key}
+
+
+@app.delete("/api/documents/{doc}")
+def remove(req: Request, doc: str):
+    app.state.store.delete(req.state.owner, doc)
+    return info(req)
+
+
+@app.get("/api/documents/{doc}/{page}")
+def evidence(req: Request, doc: str, page: int):
+    name, _, row, count = app.state.store.page(req.state.owner, doc, page)
+    return {
+        **row,
+        "count": count,
+        "name": name,
+        "preview": Path(name).suffix.lower() in (".pdf", ".jpg", ".png", ".jpeg"),
+    }
+
+
+class Highlight(BaseModel):
+    quote: str = Field("", max_length=3000)
+
+
+@app.post("/api/documents/{doc}/{page}/preview")
+def preview(req: Request, doc: str, page: int, h: Highlight):
+    name, raw, row, _ = app.state.store.page(req.state.owner, doc, page)
+    ext = Path(name).suffix.lower()
+    if ext not in (".png", ".jpg", ".jpeg", ".pdf"):
+        raise HTTPException(404, "Text preview only.")
+    return Response(page_png(raw, ext, page, h.quote), media_type="image/png")
+
+
+class Ask(BaseModel):
+    question: str = Field(min_length=1, max_length=1400)
+    ids: list[str] | None = Field(default=None, max_length=150)
+    history: list[str] = Field(default_factory=list, max_length=6)
+    method: str = Field(default="rerank", pattern=r"^(bm25|vector|hybrid|rerank)$")
+    gemini: bool = False
+
+
+@app.post("/api/chat")
+def ask(req: Request, body: Ask):
+    started = time.perf_counter()
+    if not body.question.strip():
+        raise ValueError("Enter a question.")
+    store = app.state.store
+    rows, filt = store.scope(req.state.owner, body.ids)
+    q = rewrite(body.question, [p[:450] for p in body.history])
+    sem = {} if body.method == "bm25" else store.similarities(q, filt)
+    hits = ranking(q, rows, sem, store.model, body.method == "rerank")[body.method]
+    if body.gemini and hits:
+        try:
+            claims = generated(q, hits)
+        except Exception as exc:
+            raise HTTPException(
+                502,
+                "Gemini could not respond. Check the API key, quota and model, or switch to Local.",
+            ) from exc
     else:
-        selected = [d for d in doc_ids.split(",") if d in DOCS]
-        if not selected:
-            raise HTTPException(400, "No valid document selected.")
-
-    query_vec = embed_texts([message], task_type="retrieval_query")[0]
-    top_chunks = retrieve(query_vec, selected, top_k=5)
-
-    if not top_chunks:
-        raise HTTPException(400, "Selected document(s) have no content to search.")
-
-    context = "\n\n".join(f"[Source: {name}]\n{chunk}" for _, name, chunk in top_chunks)
-
-    prompt = f"""You are a helpful assistant answering questions using ONLY the context below.
-Answer in complete, well-formed sentences. If the answer isn't in the context, say so clearly instead of guessing.
-
-Context:
-{context}
-
-Question: {message}
-
-Answer:"""
-
-    model = genai.GenerativeModel(CHAT_MODEL)
-    response = model.generate_content(prompt)
-
-    sources = sorted(set(name for _, name, _ in top_chunks))
-    return {"answer": response.text, "sources": sources}
+        claims = local_answer(q, hits)
+    if not claims:
+        message = "I couldn’t find enough evidence in the selected documents. Try a different question or select more files."
+    else:
+        message = "\n".join(x["text"] for x in claims)
+    return {
+        "answer": message,
+        "claims": claims,
+        "query": q,
+        "abstained": not claims,
+        "trace": [
+            {k: d[k] for k in ("name", "page", "label", "cosine", "bm25", "rerank")}
+            for d in hits
+        ],
+        "method": body.method,
+        "elapsed": round((time.perf_counter() - started) * 1000),
+        "gemini": body.gemini,
+    }
 
 
-@app.get("/")
-def health():
-    return {"status": "ok", "docs_loaded": len(DOCS)}
+@app.post("/api/benchmark")
+def benchmark():
+    return evaluate(app.state.store)
+
+
+@app.post("/api/judge")
+def judge():
+    if not find_spec("ragas") or not os.getenv("GEMINI_API_KEY"):
+        raise HTTPException(
+            400, "Install requirements-eval.txt and configure Gemini first."
+        )
+    try:
+        from .judge import audit
+
+        return asyncio.run(audit(evaluate(app.state.store), app.state.store.model))
+    except Exception as exc:
+        raise HTTPException(
+            502,
+            "RAGAS could not score these samples. Check SDK, quota, key and model settings.",
+        ) from exc
+
+
+if (ROOT / "web").is_dir():
+    app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="frontend")
