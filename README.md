@@ -6,24 +6,27 @@ Ask questions across PDFs, Word files, plain text, Markdown and images. Open a s
 
 ## SQuAD 2.0 benchmark
 
-Sift searched **120 article documents** for each of **1,440 human-written questions**. For the 1,200 questions with annotated answers, the reranked results placed the source paragraph first **1,053/1,200 (87.75%)** and within the top five **1,157/1,200 (96.42%)**.
+Sift searched **120 article documents** for each of **1,440 questions**. Of the 1,200 answerable questions, the reranker placed the annotated paragraph in the top five for **1,157/1,200 (96.42%)**. The local reader returned an exact answer with the annotated citation for **788/1,200 (65.67%)**.
 
-| Search method | Paragraph Hit@1 | Paragraph Hit@5 |
-|:--|--:|--:|
-| BM25 | 73.00% | 89.25% |
-| Vector | 67.83% | 88.75% |
-| Hybrid (RRF) | 77.08% | 93.25% |
-| Hybrid + rerank | 87.75% | 96.42% |
+**Start with the dev results.** The pretrained reader was fine-tuned on SQuAD 2.0. This custom sample includes 85 train articles and 35 dev articles, all searched together. The 240 negative probes are also run against their annotated paragraph alone to test abstention.
 
-Retrieval and answer quality differ. Local extracts contained a normalized reference span on **847/1,200 (70.58%)** of the answerable questions. When restricted to each annotated no-answer paragraph, the extractor declined **41/240 (17.08%)**. Answerability remains a limitation.
+| Metric | Dev baseline | Dev updated | All articles, updated |
+|:--|--:|--:|--:|
+| Paragraph Hit@5 | 336/350 (96.00%) | 336/350 (96.00%) | 1,157/1,200 (96.42%) |
+| Normalized exact match | 0/350 (0.00%) | 256/350 (73.14%) | 797/1,200 (66.42%) |
+| Mean token F1 | 0.1525 | 0.7879 | 0.7626 |
+| Exact answer and annotated citation | 0/350 (0.00%) | 253/350 (72.29%) | 788/1,200 (65.67%) |
+| Declined on a no-answer paragraph | 14/70 (20.00%) | 61/70 (87.14%) | 216/240 (90.00%) |
 
-This custom benchmark uses 35 dev and 85 train articles. The in-app evaluation still runs the smaller placement-notice demo. [Read the full report](reports/squad2/README.md) · [Inspect the per-query results](reports/squad2/queries.csv) · [Run the benchmark](scripts/benchmark_squad.py)
+The earlier version returned full sentences, which rarely match a short answer exactly. The share of dev responses containing the reference answer increased from **68.86% to 78.00%**. A short answer can omit a qualifier. Open its source to read the supporting sentence. The in-app benchmark still uses 20 placement questions. These SQuAD scores cover English text retrieval and local extraction only.
+
+[Results and limitations](reports/squad2-qa/README.md) · [Per-question scores](reports/squad2-qa/queries.csv) · [Original run](reports/squad2/README.md) · [Runner](scripts/benchmark_squad.py)
 
 ## Run on Windows
 
 Use **Code → Download ZIP** on GitHub and extract the complete archive to a short, writable path such as `D:\Sift`. You can also clone this repository. Use 64-bit Python 3.11 through 3.13. Double-click **Start_Sift.bat**. It creates a private virtual environment, installs packages, starts FastAPI and opens [the workspace](http://127.0.0.1:8000). Leave the window open until you finish. Use Ctrl+C to stop it.
 
-The first neural launch downloads Python packages and about 175 MiB of ONNX weights from Hugging Face. Allow additional disk space for the environment and your documents. The compiled React app and its fonts are included. No separate database server, GPU, Node.js or API key is needed to use local search.
+The first neural launch downloads Python packages and about 300 MiB of local models and tokenizer files from Hugging Face. Allow additional disk space for the environment and your documents. The compiled React app and its fonts are included. No separate database server, GPU, Node.js or API key is needed to use local search.
 
 **Quick_Demo.bat** skips neural downloads. It uses hashed word features and a lexical scoring rule. It needs internet for the first Python package installation. Each encoder has a separate document index, so reload your files if you change encoder.
 
@@ -45,7 +48,7 @@ Changing the file selection or starting a new chat clears current conversational
 
 | Mode | What happens |
 | --- | --- |
-| Local extracts | The default mode selects relevant passages verbatim. It can show both values in a comparison. It does not perform unrestricted reasoning or arithmetic. |
+| Local extracts | The default neural mode can return a short answer with a longer supporting quote. Comparisons and conditional questions retain the passage wording. Check the source for units and conditions. |
 | Gemini | An optional model composes answers from up to five retrieved passages. The server checks source IDs, exact quotes after whitespace normalization, and numerical consistency. A matching quote does not establish semantic entailment. Always inspect important evidence. |
 
 To enable generation in Windows PowerShell, run the following once from the project folder, then paste your key into the new file. Keep it on your own machine.
@@ -59,6 +62,14 @@ Set `GEMINI_API_KEY` and restart the full launcher. Open the search settings nex
 
 The default `SIFT_ENCODER=neural` keeps embeddings local. Set `SIFT_ENCODER=gemini` only if you want to send document text, sentences and questions to Google for `gemini-embedding-001` embeddings. This also affects benchmark input. Cloud embedding is independent of answer generation. Changing embedding models requires a fresh index. The optional cloud encoder still uses the local cross-encoder.
 
+### Local reading and abstention
+
+In neural mode, `SIFT_READER=qa` uses an English extractive reader on CPU. It reads up to three ranked chunks. Each answer comes from a contiguous span of at most 32 model tokens. A span must beat the no-answer score. A margin of at least 3 ends the search early. The margin measures the difference between the span score and the no-answer score. A rejected span leaves the answer empty. Open the source chip to see the surrounding quotation.
+
+Summaries, comparisons, yes/no questions, recognized Hinglish prompts and coded placement notices use the sentence extractor to preserve context. This route can still select related but unhelpful text. For placement questions, Sift checks selected fields such as age, joining date and stipend against the actual quote. It can display competing stipend figures from separate retrieved documents for the same code. It cannot decide which notice is authoritative or compute differences between offers.
+
+Set `SIFT_READER=sentences` in `.env` and restart to skip the additional reader download and keep the same neural index. Lite and cloud-embedding modes use the sentence extractor for local answers. `GET /api/info` lists the available local reader. The new reader uses [deepset's RoBERTa SQuAD 2.0 model](https://huggingface.co/deepset/roberta-base-squad2) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) via the [quantized ONNX conversion](https://huggingface.co/onnx-community/roberta-base-squad2-ONNX/tree/6d1aeed784b6386659454d3be72de76fad8b73db). Weights download to the local model cache.
+
 ## How search works
 
 | Step | Implementation |
@@ -67,9 +78,9 @@ The default `SIFT_ENCODER=neural` keeps embeddings local. Set `SIFT_ENCODER=gemi
 | OCR | Tesseract processes image files and PDF pages without extractable text. Install the Tesseract executable with English data and put it on PATH. Sift also checks common Windows locations. The information button shows detection status. For additional languages install their data and set OCR_LANGUAGE, for example eng+hin. |
 | Chunk | Split on sentence and paragraph boundaries within each page. On long pages, compare neighboring vectors to detect topic shifts. Bound passages to 155 words and reuse a short trailing sentence on size splits. |
 | Index | SQLite stores file bytes and extracted pages. Embedded Qdrant stores chunk metadata and cosine vectors. Duplicate bytes are detected per browser workspace. |
-| Retrieve | BM25 ranks keyword matches. Local MiniLM ranks by vector similarity. Both branches use the same selected document IDs. Reciprocal rank fusion adds 1 / (60 + rank) over up to 20 hits per list. |
+| Retrieve | BM25 reuses a keyword index for the most recent document selection. Workspace and document access are checked on every request. Adding or removing a file clears the index. Local MiniLM ranks by vector similarity. Both branches use the same selected document IDs. Reciprocal rank fusion adds 1 / (60 + rank) over up to 20 hits per list. |
 | Rerank | The MS MARCO MiniLM cross-encoder jointly scores the query and up to 20 fused hits. Exact letter-number codes receive a bonus. When several codes occur, the system attempts to keep one passage for each. The final context contains up to five passages. |
-| Answer | Return selected extracts or validated Gemini claims. A source chip opens the page. Highlights depend on searchable PDF text. OCR, table and image results also provide a text excerpt. |
+| Answer | Return an answer span with its surrounding quote, selected sentences, or validated Gemini claims. A source chip opens the page. Highlights depend on searchable PDF text. OCR, table and image results also provide a text excerpt. |
 
 Ranking scores measure relevance. They are not calibrated probabilities. English is the main language of the local models. The keyword normalizer includes a few common Hinglish terms. No guarantee of full multilingual support is implied.
 
@@ -84,7 +95,7 @@ The built-in development set contains 12 pages across three fictional placement 
 | Hybrid | 81.25% | 96.875% | 22.50% | 93.75% |
 | Hybrid + rerank | 93.75% | 100.00% | 23.75% | 100.00% |
 
-The included neural run correctly declined the four missing-answer questions and returned passages for all 16 answerable questions. Median combined search time was 111.7 ms on the test machine. This measures a warm pipeline that computes all four rankings. It excludes ingestion, generation, startup and browser time. Results vary with hardware and package versions. The dashboard image is from a separate run.
+The original [in-app demo run](reports/neural-20261219-102357.json) correctly declined the four missing-answer questions and returned passages for all 16 answerable questions. Median combined search time was 111.7 ms on the test machine. This measures a warm pipeline that computes all four rankings. It excludes ingestion, generation, startup and browser time. Results vary with hardware and package versions. The dashboard image is from a separate run.
 
 Hit@1 counts questions whose first page was relevant. Recall@5 averages the fraction of required pages found. Precision@5 divides the number of matching pages by five, with empty positions counting as misses. Most questions require only one page. All required pages@5 counts a comparison as successful only if both pages are present. Unsupported questions are excluded from these four metrics.
 
