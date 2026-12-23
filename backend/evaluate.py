@@ -5,7 +5,7 @@ import statistics
 import time
 from pathlib import Path
 
-from .search import local_answer, ranking
+from .search import local_answer
 
 SAMPLES = Path(__file__).resolve().parents[1] / "sample"
 
@@ -26,8 +26,7 @@ def evaluate(store):
     for sample in cases:
         q = sample["question"]
         tick = time.perf_counter()
-        sem = store.similarities(q, filt)
-        ranks = ranking(q, rows, sem, store.model, True)
+        ranks, _ = rows.search(q, store.model)
         took = round((time.perf_counter() - tick) * 1000, 1)
         expected = set(sample["pages"])
         scores = {}
@@ -53,7 +52,7 @@ def evaluate(store):
                 "elapsed": took,
                 "abstained": not ans,
                 "response": " ".join(a["text"] for a in ans),
-                "contexts": [d["text"] for d in final],
+                "contexts": [d.get("parent") or d["text"] for d in final],
             }
         )
     metrics = {}

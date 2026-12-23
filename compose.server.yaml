@@ -1,0 +1,32 @@
+services:
+  sift:
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://sift:${SIFT_POSTGRES_PASSWORD:?Set a URL-safe SIFT_POSTGRES_PASSWORD in .env}@postgres/sift"
+      REDIS_URL: redis://redis:6379/0
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sift
+      POSTGRES_USER: sift
+      POSTGRES_PASSWORD: ${SIFT_POSTGRES_PASSWORD:?Set SIFT_POSTGRES_PASSWORD}
+    volumes:
+      - accounts:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sift", "-d", "sift"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  accounts:

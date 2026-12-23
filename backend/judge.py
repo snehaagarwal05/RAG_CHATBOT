@@ -9,11 +9,16 @@ from .search import google_client
 os.environ.setdefault("RAGAS_DO_NOT_TRACK", "true")
 
 
-def scorers(model):
+def scorers(model, gguf=None):
     from google.genai.types import GenerateContentConfig
     from ragas.embeddings.base import BaseRagasEmbedding
     from ragas.llms.base import InstructorBaseRagasLLM
-    from ragas.metrics.collections import AnswerRelevancy, Faithfulness
+    from ragas.metrics.collections import (
+        AnswerRelevancy,
+        Faithfulness,
+        ContextPrecision,
+        ContextRecall,
+    )
 
     class GoogleJudge(InstructorBaseRagasLLM):
         def generate(self, prompt, response_model):
@@ -38,22 +43,65 @@ def scorers(model):
         async def aembed_text(self, text, **kwargs):
             return await asyncio.to_thread(self.embed_text, text)
 
-    judge = GoogleJudge()
-    return Faithfulness(llm=judge), AnswerRelevancy(llm=judge, embeddings=Encoder())
+    class LocalJudge(GoogleJudge):
+        def __init__(self, path):
+            from llama_cpp import Llama
+
+            self.engine = Llama(
+                model_path=str(path),
+                chat_format="chatml",
+                n_ctx=4096,
+                n_threads=3,
+                n_threads_batch=3,
+                seed=42,
+                verbose=False,
+            )
+
+        def generate(self, prompt, response_model):
+            schema = response_model.model_json_schema()
+            raw = self.engine.create_chat_completion(
+                messages=[{"role": "user", "content": prompt}],
+                response_format={"type": "json_object", "schema": schema},
+                temperature=0,
+                max_tokens=512,
+            )
+            return response_model.model_validate_json(
+                raw["choices"][0]["message"]["content"]
+            )
+
+    judge = LocalJudge(gguf) if gguf else GoogleJudge()
+    return (
+        Faithfulness(llm=judge),
+        AnswerRelevancy(llm=judge, embeddings=Encoder()),
+        ContextPrecision(llm=judge),
+        ContextRecall(llm=judge),
+    )
 
 
-async def audit(report, model, limit=3):
-    f, a = scorers(model)
+async def audit(report, model, limit=3, gguf=None):
+    f, a, p, r = scorers(model, gguf)
     results = []
     for item in report["results"]:
         if item["abstained"] or not item["pages"]:
             continue
         params = {"user_input": item["question"], "response": item["response"]}
-        fv = (await f.ascore(**params, retrieved_contexts=item["contexts"])).value
-        av = (await a.ascore(**params)).value
-        if not math.isfinite(fv) or not math.isfinite(av):
-            raise ValueError("Unscorable response.")
-        results.append(dict(id=item["id"], faithfulness=float(fv), relevance=float(av)))
+        reference = dict(
+            user_input=item["question"],
+            reference=item["expected"],
+            retrieved_contexts=item["contexts"],
+        )
+        result = {"id": item["id"]}
+        for key, metric, args in [
+            ("faithfulness", f, dict(**params, retrieved_contexts=item["contexts"])),
+            ("relevance", a, params),
+            ("context_precision", p, reference),
+            ("context_recall", r, reference),
+        ]:
+            value = float((await metric.ascore(**args)).value)
+            if not math.isfinite(value):
+                raise ValueError(f"Unscorable {key} for {item['id']}")
+            result[key] = value
+        results.append(result)
         if len(results) >= limit:
             break
     return results

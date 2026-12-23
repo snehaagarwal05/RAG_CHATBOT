@@ -3,7 +3,7 @@ SIFT    |    WINDOWS QUICK START
 1. Extract the entire ZIP to a short path, for example D:\Sift.
 2. Double-click Start_Sift.bat. Keep the terminal open.
 3. Let the browser open. If needed, visit http://127.0.0.1:8000
-4. Click the sample stipend comparison. Open a green source button.
+4. Try the sample pay comparison. Open both sources and check page 4.
 5. Try Evaluation > Run benchmark. The CSV button saves the details.
 
 Use 64-bit Python 3.11, 3.12 or 3.13. Internet is needed for installation.
@@ -18,7 +18,12 @@ extra reader download, set SIFT_READER=sentences in .env and restart.
 For generated answers, read the Gemini section in README.md.
 For scanned PDFs or images, install Tesseract OCR and restart.
 
-Stop the server with Ctrl+C. Uploaded files are stored locally. Use the same
-browser and address to find them again. Never share your .env or data folder.
+Create an account before uploading to keep your signed-in collection separate
+from guest files. Guests need the same browser cookie to reopen saved chats.
+Stop with Ctrl+C. Never share your .env file or data folder.
+
+To try Hindi and English search use SIFT_ENCODER=multi in .env and restart.
+The published real-data results are in reports/squad2-v3/README.md.
+The browser-only demo is https://sift-document-search.sneha-agarwa-4027.chatgpt.site
 
 For a short demonstration, open docs/DEMO.md in VS Code.

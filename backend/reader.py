@@ -21,7 +21,7 @@ class Span:
     margin: float
 
 
-def decode(context, encoding, start, end):
+def decode(context, encoding, start, end, encoding_question=""):
     """Compare legal context spans to the model's no-answer position at <s>."""
     offsets = encoding.offsets
     tokens = [
@@ -41,6 +41,15 @@ def decode(context, encoding, start, end):
     if not np.isfinite(margin) or margin <= 0:
         return None
     left, right = offsets[ids[a]][0], offsets[ids[b]][1]
+    # Keep a time and zone attached to dates for deadline questions.
+    if re.search(r"\b(?:deadline|due|close[sd]?|cutoff)\b", encoding_question, re.I):
+        tail = re.match(
+            r" (?:at )?\d{1,2}(?::\d\d)? ?(?:am|pm)(?: [A-Z]{2,5})?\b",
+            context[right:],
+            re.I,
+        )
+        if tail:
+            right += tail.end()
     answer = context[left:right].strip()
     if not answer or not any(c.isalnum() for c in answer):
         return None
@@ -85,7 +94,7 @@ class Reader:
             return None
         best = None
         for row in docs[:MAX_PASSAGES]:
-            context = tidy(row["text"])
+            context = tidy(row.get("parent") or row["text"])
             if not context:
                 continue
             enc = self.tokenizer.encode(question, context)
@@ -97,7 +106,7 @@ class Reader:
                     ),
                 }
                 start, end = self.session.run(["start_logits", "end_logits"], inputs)
-                span = decode(context, window, start[0], end[0])
+                span = decode(context, window, start[0], end[0], question)
                 if span and (best is None or span.margin > best[1].margin):
                     best = row, span
             # A clear result on a higher-ranked passage avoids extra CPU work.

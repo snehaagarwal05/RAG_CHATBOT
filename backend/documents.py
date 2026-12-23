@@ -44,17 +44,63 @@ def image(page, width=1300):
 def ocr(page):
     if not TESS:
         return ""
-    try:
-        data = subprocess.run(
-            [TESS, "stdin", "stdout", "-l", os.getenv("OCR_LANGUAGE", "eng")],
-            input=image(page, 1700),
-            capture_output=True,
-            timeout=30,
-            check=True,
-        )
-        return data.stdout.decode("utf-8", errors="replace")
-    except (subprocess.SubprocessError, OSError):
-        return ""
+    best = ""
+    for width, layout in ((1700, "3"), (2000, "11")):
+        try:
+            data = subprocess.run(
+                [
+                    TESS,
+                    "stdin",
+                    "stdout",
+                    "-l",
+                    os.getenv("OCR_LANGUAGE", "eng"),
+                    "--psm",
+                    layout,
+                ],
+                input=image(page, width),
+                capture_output=True,
+                timeout=30,
+                check=True,
+                env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+            )
+            candidate = data.stdout.decode("utf-8", errors="replace")
+            if len(tidy(candidate)) > len(tidy(best)):
+                best = candidate
+            if sum(c.isalnum() for c in best) >= 20:
+                break
+        except (subprocess.SubprocessError, OSError):
+            continue
+    return best
+
+
+def table_lines(grid):
+    """Repeat explicit column names beside cell values for retrieval across chunks."""
+    grid = [[tidy(c or "") for c in row] for row in grid]
+    if not grid:
+        return []
+    lines = [" | ".join(grid[0])]
+    for row in grid[1:]:
+        lines.append(" | ".join(row))
+        if len(row) == len(grid[0]) and len(row) >= 2:
+            pairs = [
+                f"{col} = {value}" for col, value in zip(grid[0], row) if col and value
+            ]
+            if len(pairs) >= 2:
+                lines.append(" | ".join(pairs))
+    return lines
+
+
+def page_text(page):
+    """Read two independent columns vertically if a clean gutter separates blocks."""
+    blocks = [
+        b for b in page.get_text("blocks", sort=True) if b[6] == 0 and b[4].strip()
+    ]
+    mid = page.rect.width / 2
+    left = [b for b in blocks if b[2] < mid]
+    right = [b for b in blocks if b[0] > mid]
+    if len(left) >= 3 and len(right) >= 3 and len(left) + len(right) == len(blocks):
+        return "\n\n".join(b[4].strip() for b in left + right)
+    return page.get_text(sort=True)
 
 
 def extract(name, raw):
@@ -83,7 +129,7 @@ def extract(name, raw):
         for el in doc.iter_inner_content():
             if isinstance(el, Table):
                 lines.extend(
-                    " | ".join(tidy(c.text) for c in line.cells) for line in el.rows
+                    table_lines([[c.text for c in row.cells] for row in el.rows])
                 )
             else:
                 if lines and el.style and el.style.name.startswith("Heading"):
@@ -102,7 +148,7 @@ def extract(name, raw):
                     "This image is too large. Please use a smaller version."
                 )
             for page in book:
-                text = page.get_text(sort=True) if ext == ".pdf" else ""
+                text = page_text(page) if ext == ".pdf" else ""
                 method = "text"
                 if not tidy(text):
                     text = ocr(page)
@@ -114,10 +160,7 @@ def extract(name, raw):
                         for table in tables:
                             grid = table.extract()
                             if len(grid) > 1:
-                                text += "\n\n" + "\n".join(
-                                    " | ".join(tidy(c or "") for c in row)
-                                    for row in grid
-                                )
+                                text += "\n\n" + "\n".join(table_lines(grid))
                                 method = "text + table"
                     except Exception:
                         logging.getLogger(__name__).debug(

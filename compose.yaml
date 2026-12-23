@@ -9,5 +9,9 @@ services:
       SIFT_ENCODER: ${SIFT_ENCODER:-neural}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.1-flash-lite}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SIFT_READER: ${SIFT_READER:-qa}
+      SIFT_RATE_LIMIT: ${SIFT_RATE_LIMIT:-120}
+      SIFT_DEMO: ${SIFT_DEMO:-0}
+      OCR_LANGUAGE: ${OCR_LANGUAGE:-eng}
 volumes:
   sift-data:

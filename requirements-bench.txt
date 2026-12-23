@@ -1,0 +1,2 @@
+-r requirements-ai.txt
+pyarrow>=17,<29

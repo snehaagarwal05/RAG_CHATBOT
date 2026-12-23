@@ -1,0 +1,28 @@
+{
+  "gguf_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "ragas": "0.4.4",
+  "llama_cpp_python": "0.3.38",
+  "rows": [
+    {
+      "id": "Q01",
+      "faithfulness": 1.0,
+      "relevance": 0.0,
+      "context_precision": 0.699999999965,
+      "context_recall": 1.0
+    },
+    {
+      "id": "Q02",
+      "faithfulness": 1.0,
+      "relevance": 0.0,
+      "context_precision": 0.94999999997625,
+      "context_recall": 1.0
+    },
+    {
+      "id": "Q03",
+      "faithfulness": 1.0,
+      "relevance": 0.9744865946230353,
+      "context_precision": 0.99999999995,
+      "context_recall": 1.0
+    }
+  ]
+}

@@ -1,26 +1,34 @@
 # Sift · Document question answering
 
-Ask questions across PDFs, Word files, plain text, Markdown and images. Open a source to see the exact page and supporting passage. Select one document to restrict retrieval, or select several to compare them.
+[Try the browser demo](https://sift-document-search.sneha-agarwa-4027.chatgpt.site) · [Read the evaluation](reports/squad2-v3/README.md) · [Run on Windows](#run-on-windows) · [Three-minute walkthrough](docs/DEMO.md)
 
-![Document workspace](docs/workspace.png)
+Ask questions about PDFs, Word documents, text, Markdown or scans. Sift shows the supporting passage and opens the original page. Ask **“Compare total compensation for CS-417 and CS-471.”** The sample gives ₹96,000 and ₹1,80,000 from two different PDFs. Inspect both fourth pages to check the monthly stipends and durations.
 
-## SQuAD 2.0 benchmark
+The [public demo](demo/) searches 12 pages from three fictional placement notices with browser-side BM25 and a pay calculator. It has no account, upload or remote inference service. The full React and FastAPI application runs locally with neural search, document upload, saved conversations and optional cloud answers.
 
-Sift searched **120 article documents** for each of **1,440 questions**. Of the 1,200 answerable questions, the reranker placed the annotated paragraph in the top five for **1,157/1,200 (96.42%)**. The local reader returned an exact answer with the annotated citation for **788/1,200 (65.67%)**.
+## What the full app does
 
-**Start with the dev results.** The pretrained reader was fine-tuned on SQuAD 2.0. This custom sample includes 85 train articles and 35 dev articles, all searched together. The 240 negative probes are also run against their annotated paragraph alone to test abstention.
+- **Find the right passage.** Choose files, a filename fragment or a page. Combine BM25 with dense vectors and a cross-encoder. Optional linked search uses entities from the first pass for a second retrieval.
+- **Check the answer.** Follow source chips, compare role codes, inspect conflicting stipends and see the retrieval, reading and cache timings. Rule-based tools handle supported stipend totals, date differences, common programming languages and simple arithmetic.
+- **Work in English, Hindi or Hinglish.** Some placement terms expand into English. For cross-language passage search, set `SIFT_ENCODER=multi` and re-index files. This encoder uses multilingual MiniLM with similarity scoring. The English extractive reader runs in neural mode.
+- **Return to a conversation.** Create an account or use a separate guest workspace. Background uploads, a chat history panel, mobile layout, light and dark themes, and streamed progress are included. The server checks quotes before streaming answer text.
+- **Evaluate changes.** The Evaluation tab separates the 20-question placement exercise from the published real-data runs. The [verification script](scripts/verify_release.py) checks the published tables offline.
 
-| Metric | Dev baseline | Dev updated | All articles, updated |
-|:--|--:|--:|--:|
-| Paragraph Hit@5 | 336/350 (96.00%) | 336/350 (96.00%) | 1,157/1,200 (96.42%) |
-| Normalized exact match | 0/350 (0.00%) | 256/350 (73.14%) | 797/1,200 (66.42%) |
-| Mean token F1 | 0.1525 | 0.7879 | 0.7626 |
-| Exact answer and annotated citation | 0/350 (0.00%) | 253/350 (72.29%) | 788/1,200 (65.67%) |
-| Declined on a no-answer paragraph | 14/70 (20.00%) | 61/70 (87.14%) | 216/240 (90.00%) |
+## Results on real questions
 
-The earlier version returned full sentences, which rarely match a short answer exactly. The share of dev responses containing the reference answer increased from **68.86% to 78.00%**. A short answer can omit a qualifier. Open its source to read the supporting sentence. The in-app benchmark still uses 20 placement questions. These SQuAD scores cover English text retrieval and local extraction only.
+**3,360 distinct questions** across separate tests. The main SQuAD 2.0 run searches one index of **120 articles, 3,860 paragraphs and 5,121 chunks** for 1,440 questions. Another 1,920 test retrieval on HotpotQA, QASPER, FinQA, XQuAD and Natural Questions. A separate OCR check covers 20 scanned pages.
 
-[Results and limitations](reports/squad2-qa/README.md) · [Per-question scores](reports/squad2-qa/queries.csv) · [Original run](reports/squad2/README.md) · [Runner](scripts/benchmark_squad.py)
+| SQuAD metric | Previous dev | Current dev | Current train + dev |
+|---|---:|---:|---:|
+| Paragraph in top 5 | 96.00% | 95.14% | 95.83% |
+| Exact answer | 73.14% | 72.29% | 66.58% |
+| Mean token F1 | 0.7879 | 0.7838 | 0.7648 |
+| Exact answer with correct citation | 253/350 | 250/350 | 792/1,200 |
+| Refusal on a known no-answer paragraph | 61/70 | 59/70 | 216/240 |
+
+The reader was trained on SQuAD. Start with the 35 dev articles. Across the full sample the new version retrieved the annotated paragraph seven fewer times and returned two more exact answers. Median retrieval time went from 1,243.50 ms to 531.27 ms in separate CPU runs. Workload varied. Linked search on HotpotQA improved complete supporting-title coverage from 316/450 to 345/450. [Read the methods, regressions, load tests and three-answer local RAGAS review](reports/squad2-v3/README.md).
+
+![Document workspace from the original release](docs/workspace.png)
 
 ## Run on Windows
 
@@ -40,7 +48,7 @@ If the terminal reports a busy port, close the other instance or run `Start_Sift
 4. Ask “What is the PPO conversion rate for CS-417?” The sample notices omit this information.
 5. Select **Evaluation → Run benchmark**. Export the CSV and inspect questions that require two documents.
 
-Changing the file selection or starting a new chat clears current conversational context. Chat history is held in the current tab. The app uses the five previous questions for simple follow-ups. It can carry forward a role code or topic, but ambiguous follow-ups can still need an explicit subject.
+Start a new chat to clear the current context. Reopen a conversation from the sidebar. Follow-ups use recent questions to carry forward a role code or topic. Use an explicit subject when the reference is ambiguous. Sign in before uploading files that you want to revisit from another browser. Guest collections stay separate from your account.
 
 ![Evidence drawer](docs/citation.png)
 
@@ -74,15 +82,15 @@ Set `SIFT_READER=sentences` in `.env` and restart to skip the additional reader 
 
 | Step | Implementation |
 | --- | --- |
-| Extract | PyMuPDF preserves physical PDF page numbers. Word paragraphs and tables retain section order. Text and Markdown use section references. Ruled PDF tables get a row-wise extraction when possible. |
+| Extract | PyMuPDF preserves physical PDF page numbers. Word paragraphs and tables retain section order. Text and Markdown use section references. Two-column pages use block ordering when a column gap is detected. Ruled tables retain header labels when detected. |
 | OCR | Tesseract processes image files and PDF pages without extractable text. Install the Tesseract executable with English data and put it on PATH. Sift also checks common Windows locations. The information button shows detection status. For additional languages install their data and set OCR_LANGUAGE, for example eng+hin. |
 | Chunk | Split on sentence and paragraph boundaries within each page. On long pages, compare neighboring vectors to detect topic shifts. Bound passages to 155 words and reuse a short trailing sentence on size splits. |
-| Index | SQLite stores file bytes and extracted pages. Embedded Qdrant stores chunk metadata and cosine vectors. Duplicate bytes are detected per browser workspace. |
-| Retrieve | BM25 reuses a keyword index for the most recent document selection. Workspace and document access are checked on every request. Adding or removing a file clears the index. Local MiniLM ranks by vector similarity. Both branches use the same selected document IDs. Reciprocal rank fusion adds 1 / (60 + rank) over up to 20 hits per list. |
-| Rerank | The MS MARCO MiniLM cross-encoder jointly scores the query and up to 20 fused hits. Exact letter-number codes receive a bonus. When several codes occur, the system attempts to keep one passage for each. The final context contains up to five passages. |
+| Index | SQLite stores file bytes and extracted pages. Embedded Qdrant stores chunk metadata and cosine vectors. Duplicate bytes are detected within a workspace. Short parent sections supply context for reading. |
+| Retrieve | BM25 and exact cosine search run concurrently on the most recent authorized selection. Up to 128 query embeddings and 64 rankings are cached within the selection. Near-match reuse requires the same ordered terms and numbers plus cosine similarity of at least 0.995. Workspace and document access are checked on every request. Adding or removing a file clears the index. Local MiniLM ranks by vector similarity. Both branches use the same selected document IDs. Reciprocal rank fusion adds 1 / (60 + rank) over up to 20 hits per list. |
+| Rerank | Neural mode scores up to 20 fused hits with MS MARCO MiniLM. For ordinary queries without codes on collections above 100 chunks, the limit is 12. Exact letter-number codes receive a bonus. When several codes occur, the system attempts to keep one passage for each. A normal ranking returns five passages at most. Two-code comparisons may add evidence from separate searches. |
 | Answer | Return an answer span with its surrounding quote, selected sentences, or validated Gemini claims. A source chip opens the page. Highlights depend on searchable PDF text. OCR, table and image results also provide a text excerpt. |
 
-Ranking scores measure relevance. They are not calibrated probabilities. English is the main language of the local models. The keyword normalizer includes a few common Hinglish terms. No guarantee of full multilingual support is implied.
+Ranking scores measure relevance. Reader confidence bands show historical exact matches on a separate 400-example sample. Each group includes only emitted spans. Always inspect dates, units, conditions and conflicting sources. Linked search is a two-pass heuristic, and complex tables and cross-document reasoning can fail.
 
 ## Reproduce the 20-question in-app demo
 
@@ -120,7 +128,7 @@ With the Gemini key configured, install the optional dependency set and restart.
 .\.venv\Scripts\python.exe -m pip install -r requirements-eval.txt
 ```
 
-Run a benchmark. The optional **Score three samples** button uses Gemini as a judge for the first three non-empty local sample answers, evaluating faithfulness and answer relevancy. It sends example data to Google and can incur charges across several calls. It does not evaluate your private uploads. These model-based estimates need human review. The adapters were exercised with simulated responses. No live Gemini or RAGAS scores are included.
+Run a benchmark. The optional **Score three samples** button uses Gemini as a judge for the first three non-empty local sample answers, evaluating faithfulness, answer relevancy, context precision and context recall. It sends example data to Google and can incur charges across several calls. It does not evaluate your private uploads. These model-based estimates need human review. The Gemini adapter was exercised with simulated responses. A separate [local RAGAS run](reports/squad2-v3/ragas.json) used Qwen on three sample answers.
 
 ## Developer setup
 
@@ -134,23 +142,28 @@ python3 -m venv .venv
 
 To edit the frontend, install Node.js 22.12+ and use `npm ci` inside `frontend/`. Run `npm run dev` while the backend runs on port 8000. The development server proxies API requests. Run `npm run build` to replace the static app in `web/`.
 
-For a local container, run `docker compose up --build`. The compose file binds the service to the host's loopback address and persists data in a named volume. Tesseract is included in the Dockerfile. The container definition is supplied for local use and was not run during packaging.
+## Server options
 
-| Folder | Contents |
-| --- | --- |
-| backend | FastAPI, extraction, ranking, Qdrant and SQLite storage, evaluation, optional judge |
-| frontend | React source and npm lockfile |
-| web | Built assets served by FastAPI |
-| sample | Three fictional notices and the evaluation questions |
-| reports | SQuAD 2.0 evaluation and in-app demo results |
-| tests | Integration tests for both modes |
-| scripts | Command-line benchmark |
-| docs | Screenshots and demo notes |
+Run `docker compose up --build` for one local instance with Tesseract, English and Hindi OCR data, a persistent volume and a loopback port. For PostgreSQL and Redis, put a long URL-safe `SIFT_POSTGRES_PASSWORD` in a private .env file and run the following command.
+
+```bash
+docker compose -f compose.yaml -f compose.server.yaml up --build
+```
+
+For native server connections install `requirements-server.txt` and set `DATABASE_URL` and `REDIS_URL`. PostgreSQL stores accounts, revocable sessions and chat turns. Redis stores request counters. The defaults are SQLite and in-process counters. Files and pages stay in SQLite and vectors stay in embedded Qdrant with either setup. Keep one worker per data directory. The indexing queue is in process and pending jobs can be lost on restart. Changing storage backends or encoders does not migrate existing accounts or collections.
+
+The [Render blueprint](render.yaml) describes a sample-only Lite service with HTTPS cookies. Its deployment requires a connected Render account. The public browser demo above runs independently. Set `SIFT_DEMO=1` for a sample-only server that disables private uploads, persistence of conversations, signup and cloud answers. `GET /healthz` reports the encoder and `GET /api/metrics` exposes process-level counts. See the running [API reference](http://127.0.0.1:8000/docs) for authentication, document, job, conversation, streaming chat and evaluation endpoints.
+
+## Verification
+
+Run `python -m unittest discover -s tests -v` for the default suite and `python scripts/verify_release.py` to check published scores. The release passed 115 tests in both the default and neural-enabled configurations locally. Workspace tests always use Lite to isolate business logic. Additional browser checks covered signup, comparisons, citations, history and mobile layout. PostgreSQL and Redis were exercised with local servers. Container execution requires a Docker engine.
 
 ## Scope and privacy
 
-This is a local portfolio app. It uses a random browser cookie to separate document collections. It has no account login or production access controls. Keep the server on localhost. Local files and embeddings are unencrypted under `data/`. Clearing cookies loses access to that browser collection without removing the stored data. Remove documents through the sidebar before clearing browser data. Never commit `.env`, local data or model caches. Upload trusted files only. Limits are 15 MB per upload, 120 PDF pages and 600,000 characters per document. Highly complex scans and borderless tables can need manual extraction checks.
+Use trusted files and keep the full service local by default. The app hashes passwords with Argon2 and uses signed, revocable sessions. The generated local signing key lives in the data directory unless `SIFT_SECRET` is set. For an HTTPS reverse proxy configure `SIFT_HTTPS=1` and exact allowed hosts in `SIFT_HOSTS`. The default write limit is 120 requests per minute per workspace identity. Account attempts have a separate limit. There is no password recovery, document encryption at rest, durable distributed queue or independent security audit.
 
-This version replaces the original Mini RAG demo. Run it from the repository root. It does not read legacy pickle files. Upload the originals to create fresh, page-aware embeddings. See `notices/` for bundled frontend licenses and the AGPL text for the PyMuPDF dependency. Review third-party licensing before distributing a modified or hosted application.
+Guest access depends on the browser cookie. Clearing cookies or logging out can lose access to a guest collection without erasing files. Remove sensitive documents and chats through the application before leaving. Keep .env, data and model caches private. Upload limits are 15 MB per file, 120 PDF pages and 600,000 characters per document. OCR and table extraction require manual checks. The app does not load legacy pickle files.
 
-[FastEmbed models](https://qdrant.github.io/fastembed/examples/Supported_Models/) · [Qdrant](https://github.com/qdrant/qdrant-client) · [Gemini SDK](https://ai.google.dev/gemini-api/docs/libraries) · [RAGAS](https://docs.ragas.io/) · [PyMuPDF](https://pymupdf.readthedocs.io/)
+See [notices](notices/) for frontend licenses and the AGPL text for PyMuPDF. Review the terms for each dependency, model and dataset before redistribution or hosting.
+
+[FastEmbed](https://qdrant.github.io/fastembed/examples/Supported_Models/) · [Qdrant](https://github.com/qdrant/qdrant-client) · [Gemini SDK](https://ai.google.dev/gemini-api/docs/libraries) · [RAGAS](https://docs.ragas.io/) · [PyMuPDF](https://pymupdf.readthedocs.io/)

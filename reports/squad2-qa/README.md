@@ -1,5 +1,7 @@
 # Sift local answer evaluation
 
+> Historical comparison with the original sentence extractor. See the [current results](../squad2-v3/README.md) for the newer retrieval path.
+
 **120 articles · 3,860 paragraphs · 5,121 chunks · 1,440 distinct questions**
 
 Sift now extracts short answers to English factual questions and can decline when the evidence is weak. On the **350 answerable dev questions**, normalized exact match rose from 0/350 (0.00%) to **256/350 (73.14%)**. On the 70 dev questions with a known no-answer paragraph, the number of correct refusals in that paragraph rose from 14 to **61**.
