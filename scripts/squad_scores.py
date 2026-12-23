@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import math
+import os
 import platform
 import re
 import sqlite3
@@ -57,6 +58,19 @@ def scored_row(case, result, controls):
     else:
         em, f1, span = answer_scores(result["prediction"], case["answers"])
         row.update(em=em, token_f1=f1, span_found=span)
+    if "quotes" in result:
+        if len(result["quotes"]) != len(result["citations"]):
+            raise ValueError("Missing quote or citation")
+        row["gold_quote_span"] = (
+            ""
+            if case["is_impossible"]
+            else int(
+                any(
+                    source == row["source"] and answer_scores(quote, case["answers"])[2]
+                    for source, quote in zip(result["citations"], result["quotes"])
+                )
+            )
+        )
     for key in ("retrieval_ms", "extract_ms"):
         row[key] = result[key]
     return row
@@ -100,6 +114,15 @@ def aggregate(rows):
         "negative_declined_open": sum(int(r["declined"]) for r in neg),
         "negative_declined_control": sum(int(r["control_declined"]) for r in neg),
     }
+    if "gold_quote_span" in rows[0]:
+        out["local_answer"]["gold_quote_span"] = sum(
+            int(r["gold_quote_span"]) for r in pos
+        )
+        times = sorted(float(r["extract_ms"]) for r in rows)
+        out["extract_ms"] = {
+            "median": round(statistics.median(times), 2),
+            "p95": times[math.ceil(0.95 * len(rows)) - 1],
+        }
     timings = sorted(float(r["retrieval_ms"]) for r in rows)
     out["retrieval_ms"] = {
         "median": round(statistics.median(timings), 2),
@@ -169,7 +192,12 @@ def publish(output, articles, cases, index, paths, control_file, workers):
                 "chunks": chunks,
             }
         )
+    from backend.reader import REPO, REVISION
+
     summary = {
+        "reader": {"model": REPO, "revision": REVISION}
+        if os.getenv("SIFT_READER", "qa") == "qa"
+        else "sentences",
         "dataset": "SQuAD 2.0",
         "seed": SEED,
         "source_sha256": HASHES,
@@ -193,7 +221,7 @@ def publish(output, articles, cases, index, paths, control_file, workers):
         },
         "backend_sha256": {
             f: hashlib.sha256((ROOT / "backend" / f).read_bytes()).hexdigest()
-            for f in ("documents.py", "search.py", "store.py")
+            for f in ("documents.py", "search.py", "store.py", "reader.py")
         },
         "metrics": summarize(rows),
     }
@@ -205,7 +233,7 @@ def publish(output, articles, cases, index, paths, control_file, workers):
     )
 
 
-def verify(output):
+def verify(output, *, verbose=True):
     summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
     with (output / "articles.csv").open(encoding="utf-8", newline="") as f:
         articles = list(csv.DictReader(f))
@@ -234,6 +262,19 @@ def verify(output):
             raise ValueError("Citation outside retrieved evidence")
         if r["declined"] != str(int(not r["cited"])):
             raise ValueError("Citation and abstention mismatch")
+        for column in ("retrieval_ms", "extract_ms"):
+            duration = float(r[column])
+            if duration < 0 or not math.isfinite(duration):
+                raise ValueError("Invalid duration")
+        if "gold_quote_span" in r:
+            if r["answerable"] == "1":
+                if r["gold_quote_span"] not in {"0", "1"} or (
+                    r["gold_quote_span"] == "1"
+                    and r["source"] not in r["cited"].split()
+                ):
+                    raise ValueError("Invalid reference in evidence")
+            elif r["gold_quote_span"]:
+                raise ValueError("Unexpected negative evidence score")
         if r["answerable"] == "1":
             if (
                 r["control_declined"]
@@ -252,5 +293,6 @@ def verify(output):
         raise ValueError("Unexpected sample counts")
     if summarize(rows) != summary["metrics"]:
         raise ValueError("Reported and recomputed metrics disagree")
-    print("Verified 120 articles and 1,440 query rows")
-    print(json.dumps(summary["metrics"]["all"], indent=2))
+    if verbose:
+        print("Verified 120 articles and 1,440 query rows")
+        print(json.dumps(summary["metrics"]["all"], indent=2))

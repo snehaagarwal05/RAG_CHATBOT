@@ -5,7 +5,7 @@ title Sift - document workspace
 echo Starting Sift. This window runs the local server.
 echo Use a short folder path such as D:\Sift if Windows reports long file names.
 set "REQ=requirements-ai.txt"
-set "STAMP=.venv\sift-ai.ready"
+set "STAMP=.venv\sift-ai-qa.ready"
 if /I "%~1"=="--lite" (
   set "REQ=requirements.txt"
   set "STAMP=.venv\sift-lite.ready"

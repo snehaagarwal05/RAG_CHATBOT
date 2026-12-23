@@ -92,6 +92,7 @@ async def missing(request, exc):
 def info(req: Request):
     return {
         "mode": MODE,
+        "reader": "qa" if app.state.store.model.reader else "sentences",
         "gemini": bool(os.getenv("GEMINI_API_KEY")),
         "ocr": bool(TESS),
         "judge": bool(find_spec("ragas") and os.getenv("GEMINI_API_KEY")),
@@ -178,7 +179,7 @@ def ask(req: Request, body: Ask):
                 "Gemini could not respond. Check the API key, quota and model, or switch to Local.",
             ) from exc
     else:
-        claims = local_answer(q, hits)
+        claims = local_answer(q, hits, reader=store.model.reader)
     if not claims:
         message = "I couldn’t find enough evidence in the selected documents. Try a different question or select more files."
     else:
