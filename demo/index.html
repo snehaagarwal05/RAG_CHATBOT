@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sift · Search three offers</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="app.css"></head><body>
+<header><div class="brand"><img src="mark.svg" alt="">Sift</div><span class="demo">Browser demo</span><a href="https://github.com/snehaagarwal05/RAG_CHATBOT" target="_blank" rel="noopener">View on GitHub</a></header>
+<main><aside><h2>Sample documents</h2><p>Choose which notices to search.</p><div id="docs"></div><p class="note">These three fictional PDFs contain 12 pages. Search and calculations run in your browser. The full project includes neural search and private uploads.</p></aside>
+<section><h1>Ask the placement notices</h1><p>Find application dates, check eligibility or compare the value of two offers.</p>
+<form id="search"><label for="q">Your question</label><textarea maxlength="500" id="q" rows="2" required placeholder="What is the minimum CGPA for CS-417?"></textarea><div class="actions"><span id="count"></span><button type="submit">Search</button></div></form>
+<div class="prompts"><button data-q="Compare total pay for CS-417 and CS-471">Compare total pay</button><button data-q="When does AI-208 close?">Application deadline</button><button data-q="Can I work remotely for AI-208?">Remote work</button><button data-q="CS-417 ke liye minimum CGPA kya hai?">Try Hinglish</button></div>
+<div id="answer" aria-live="polite"></div>
+<footer><strong>How it works</strong><p>BM25 ranks the selected pages by keyword relevance. Open any citation to check the original PDF. Pay comparisons use the stated monthly stipend and duration.</p></footer></section></main>
+<script src="pages.js"></script><script src="rank.js"></script><script src="app.js"></script></body></html>

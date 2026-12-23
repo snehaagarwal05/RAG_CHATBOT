@@ -1,0 +1,140 @@
+{
+  "all": {
+    "answerable": 1200,
+    "controls": 240,
+    "changed_rankings": {
+      "bm25": 0,
+      "vector": 1,
+      "hybrid": 0,
+      "rerank": 919
+    },
+    "exact_match": {
+      "before": 797,
+      "after": 799,
+      "gained": 22,
+      "lost": 20
+    },
+    "exact_and_cited": {
+      "before": 788,
+      "after": 792,
+      "gained": 22,
+      "lost": 18
+    },
+    "span_found": {
+      "before": 868,
+      "after": 874,
+      "gained": 24,
+      "lost": 18
+    },
+    "gold_cited": {
+      "before": 992,
+      "after": 995,
+      "gained": 16,
+      "lost": 13
+    },
+    "answered": {
+      "before": 1096,
+      "after": 1093,
+      "gained": 11,
+      "lost": 14
+    },
+    "control_declined": {
+      "before": 216,
+      "after": 216,
+      "gained": 3,
+      "lost": 3
+    }
+  },
+  "dev": {
+    "answerable": 350,
+    "controls": 70,
+    "changed_rankings": {
+      "bm25": 0,
+      "vector": 0,
+      "hybrid": 0,
+      "rerank": 275
+    },
+    "exact_match": {
+      "before": 256,
+      "after": 253,
+      "gained": 4,
+      "lost": 7
+    },
+    "exact_and_cited": {
+      "before": 253,
+      "after": 250,
+      "gained": 4,
+      "lost": 7
+    },
+    "span_found": {
+      "before": 273,
+      "after": 273,
+      "gained": 6,
+      "lost": 6
+    },
+    "gold_cited": {
+      "before": 284,
+      "after": 287,
+      "gained": 5,
+      "lost": 2
+    },
+    "answered": {
+      "before": 318,
+      "after": 319,
+      "gained": 5,
+      "lost": 4
+    },
+    "control_declined": {
+      "before": 61,
+      "after": 59,
+      "gained": 1,
+      "lost": 3
+    }
+  },
+  "train": {
+    "answerable": 850,
+    "controls": 170,
+    "changed_rankings": {
+      "bm25": 0,
+      "vector": 1,
+      "hybrid": 0,
+      "rerank": 644
+    },
+    "exact_match": {
+      "before": 541,
+      "after": 546,
+      "gained": 18,
+      "lost": 13
+    },
+    "exact_and_cited": {
+      "before": 535,
+      "after": 542,
+      "gained": 18,
+      "lost": 11
+    },
+    "span_found": {
+      "before": 595,
+      "after": 601,
+      "gained": 18,
+      "lost": 12
+    },
+    "gold_cited": {
+      "before": 708,
+      "after": 708,
+      "gained": 11,
+      "lost": 11
+    },
+    "answered": {
+      "before": 778,
+      "after": 774,
+      "gained": 6,
+      "lost": 10
+    },
+    "control_declined": {
+      "before": 155,
+      "after": 157,
+      "gained": 2,
+      "lost": 0
+    }
+  }
+}

@@ -36,7 +36,7 @@ def extract_result(question, hits, reader):
     tick = time.perf_counter()
     claims = local_answer(question, hits, reader=reader)
     elapsed = (time.perf_counter() - tick) * 1000
-    evidence = {row["id"]: tidy(row["text"]) for row in hits}
+    evidence = {row["id"]: tidy(row.get("parent") or row["text"]) for row in hits}
     for claim in claims:
         src = claim["source"]
         if claim["text"] not in src["quote"] or src["quote"] not in evidence[src["id"]]:
@@ -51,7 +51,7 @@ def extract_result(question, hits, reader):
 
 def worker(index, queries, spool):
     """Each process opens its own local copy of the same closed index."""
-    from backend.search import ranking, rewrite
+    from backend.search import rewrite
     from backend.store import Store
 
     store = Store(index, model())
@@ -64,8 +64,7 @@ def worker(index, queries, spool):
             for i, (qid, question) in enumerate(queries, 1):
                 t0 = time.perf_counter()
                 q = rewrite(question, [])
-                sem = store.similarities(q, filt)
-                ranks = ranking(q, rows, sem, store.model, True)
+                ranks, _ = rows.search(q, store.model)
                 t2 = time.perf_counter()
                 row = {
                     "id": qid,

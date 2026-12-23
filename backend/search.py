@@ -5,7 +5,9 @@ import json
 import math
 import os
 import re
-from collections import Counter
+from collections import Counter, OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from threading import RLock
 from functools import lru_cache
 
 import numpy as np
@@ -71,10 +73,17 @@ def normal(v):
     return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-10)
 
 
+_pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="keyword")
+
+
 class SearchScope:
     """Read-only snapshot of the selected passages with reusable BM25 postings."""
 
-    def __init__(self, rows):
+    def __init__(self, rows, vectors=None):
+        self.vectors = vectors
+        self.lock = RLock()
+        self.embeddings = OrderedDict()
+        self.results = OrderedDict()
         self.rows = tuple(rows)
         self.by_id = {r["id"]: r for r in self.rows}
         self.postings = {}
@@ -95,6 +104,54 @@ class SearchScope:
 
     def __len__(self):
         return len(self.rows)
+
+    def vector(self, question, model):
+        with self.lock:
+            if question in self.embeddings:
+                self.embeddings.move_to_end(question)
+                return self.embeddings[question]
+        v = model.embed([question], query=True)[0]
+        with self.lock:
+            self.embeddings[question] = v
+            if len(self.embeddings) > 128:
+                self.embeddings.popitem(last=False)
+        return v
+
+    def search(self, question, model, method="rerank"):
+        """Concurrent lexical and exact cosine search over one authorized snapshot."""
+        if method == "bm25":
+            return ranking(question, self, {}, model, False), "off"
+        key = question, method
+        with self.lock:
+            if key in self.results:
+                self.results.move_to_end(key)
+                return self.results[key][1], "exact"
+        keyword = _pool.submit(self.score, question)
+        v = self.vector(question, model)
+        # Only reuse a near-identical search if intent words, numbers and codes
+        # also match in order. Never reuse an answer or transfer across scopes.
+        fingerprint = re.findall(r"\w+|[^\w\s?!]", question.casefold())
+        with self.lock:
+            for (q, m), (vec, ranks) in reversed(self.results.items()):
+                if (
+                    m == method
+                    and float(v @ vec) >= 0.995
+                    and re.findall(r"\w+|[^\w\s?!]", q.casefold()) == fingerprint
+                ):
+                    return ranks, "semantic"
+        scores = self.vectors @ v
+        sem = {
+            self.rows[i]["id"]: float(scores[i])
+            for i in np.argsort(-scores, kind="stable")[:20]
+        }
+        ranks = ranking(
+            question, self, sem, model, method == "rerank", lex=keyword.result()
+        )
+        with self.lock:
+            self.results[key] = v, ranks
+            if len(self.results) > 64:
+                self.results.popitem(last=False)
+        return ranks, "miss"
 
     def score(self, question):
         scores = Counter()
@@ -127,13 +184,20 @@ def google_client():
 
 class Model:
     def __init__(self, mode, cache):
-        if mode not in ("lite", "neural", "gemini"):
-            raise ValueError("SIFT_ENCODER must be neural, lite or gemini.")
+        if mode not in ("lite", "neural", "gemini", "multi"):
+            raise ValueError("SIFT_ENCODER must be neural, multi, lite or gemini.")
         self.mode = mode
         self.reader = None
         self.dim = 768 if mode == "gemini" else 384
-        self.boundary = {"lite": 0.12, "neural": 0.31, "gemini": 0.55}[mode]
+        self.boundary = {"lite": 0.12, "neural": 0.31, "gemini": 0.55, "multi": 0.28}[
+            mode
+        ]
         if mode == "lite":
+            return
+        if mode == "multi":
+            from .languages import Multilingual
+
+            self.encoder = Multilingual(cache)
             return
         from fastembed import TextEmbedding
         from fastembed.rerank.cross_encoder import TextCrossEncoder
@@ -165,6 +229,8 @@ class Model:
                         "little",
                     )
                     v[i, loc % self.dim] += 1
+        elif self.mode == "multi":
+            v = self.encoder.encode(texts)
         elif self.mode == "neural":
             fn = self.encoder.query_embed if query else self.encoder.passage_embed
             v = np.asarray(list(fn(texts)), dtype="float32")
@@ -188,6 +254,9 @@ class Model:
         return normal(v)
 
     def score(self, query, rows):
+        if self.mode == "multi":
+            vectors = self.embed([query] + [r["text"] for r in rows])
+            return (vectors[1:] @ vectors[0]).tolist()
         if self.mode != "lite":
             return list(
                 map(float, self.reranker.rerank(query, [r["text"] for r in rows]))
@@ -223,9 +292,10 @@ def identifiers(text):
     return set(CODE.findall(text.casefold()))
 
 
-def ranking(query, rows, sem, model, rerank=True):
+def ranking(query, rows, sem, model, rerank=True, *, lex=None):
     index = rows.by_id if isinstance(rows, SearchScope) else {r["id"]: r for r in rows}
-    lex = bm25(query, rows)
+    if lex is None:
+        lex = bm25(query, rows)
     lists = {
         "bm25": sorted(lex, key=lex.get, reverse=True),
         "vector": sorted(sem, key=sem.get, reverse=True),
@@ -239,6 +309,8 @@ def ranking(query, rows, sem, model, rerank=True):
     selected = lists["hybrid"]
     scoring = {}
     if rerank and selected:
+        if len(rows) > 100 and not codes:
+            selected = selected[:12]
         neural = model.score(query, [index[i] for i in selected])
         matched = {i: identifiers(index[i]["text"]) for i in selected} if codes else {}
         for i, score in zip(selected, neural):
@@ -251,7 +323,14 @@ def ranking(query, rows, sem, model, rerank=True):
             hit = next((k for k in order if code in matched[k]), None)
             if hit and hit not in first:
                 first.append(hit)
-        lists["rerank"] = first + [k for k in order if k not in first]
+        ordered = first + [k for k in order if k not in first]
+        unique, extra, seen = [], [], set()
+        for k in ordered:
+            item = index[k]
+            group = (item.get("doc_id"), item.get("page")) if item.get("parent") else k
+            (extra if group in seen else unique).append(k)
+            seen.add(group)
+        lists["rerank"] = unique + extra
     return {
         mode: [
             {
@@ -412,7 +491,13 @@ def local_answer(query, docs, strict=True, *, reader=None):
         if not hit:
             return []
         row, span = hit
-        return [{"text": span.text, "source": source(row, span.quote)}]
+        return [
+            {
+                "text": span.text,
+                "source": source(row, span.quote),
+                "margin": round(span.margin, 4),
+            }
+        ]
     # A similar notice can mention a deadline or CGPA while omitting the
     # requested joining date or age. Require that field in the actual quote.
     required = keywords & {

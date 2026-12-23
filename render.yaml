@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: sift-sample
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SIFT_DEMO
+        value: "1"
+      - key: SIFT_HTTPS
+        value: "1"
+      - key: SIFT_ENCODER
+        value: lite
+      - key: SIFT_REQUIREMENTS
+        value: requirements.txt

@@ -1,0 +1,49 @@
+{
+  "docvqa_ocr": {
+    "pages": 20,
+    "nonempty": 20
+  },
+  "finqa": {
+    "questions": 220,
+    "source_units": 177,
+    "hit1": 127,
+    "hit5": 202,
+    "all5": 160
+  },
+  "hotpot": {
+    "questions": 450,
+    "source_units": 4433,
+    "hit1": 394,
+    "hit5": 444,
+    "all5": 345,
+    "initial_all5": 316
+  },
+  "natural_questions": {
+    "questions": 200,
+    "source_units": 200,
+    "hit1": 174,
+    "hit5": 188,
+    "all5": 188
+  },
+  "qasper": {
+    "questions": 150,
+    "source_units": 119,
+    "hit1": 31,
+    "hit5": 92,
+    "all5": 59
+  },
+  "xquad_hi_en": {
+    "questions": 450,
+    "source_units": 240,
+    "hit1": 278,
+    "hit5": 379,
+    "all5": 379
+  },
+  "xquad_hi_hi": {
+    "questions": 450,
+    "source_units": 240,
+    "hit1": 296,
+    "hit5": 386,
+    "all5": 386
+  }
+}

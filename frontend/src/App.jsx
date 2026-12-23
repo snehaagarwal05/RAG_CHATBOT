@@ -1,6 +1,13 @@
+import snapshot from "../../reports/squad2-v3/summary.json";
+import domains from "../../reports/squad2-v3/domains.json";
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Moon,
+  Sun,
+  UserRound,
+  History,
+  Calculator,
   ArrowUp,
   ArrowUpRight,
   BarChart3,
@@ -39,7 +46,7 @@ const methodNames = {
 };
 const examples = [
   "What is the application deadline for CS-417?",
-  "Compare the monthly stipends for CS-417 and CS-471.",
+  "Compare the total compensation for CS-417 and CS-471.",
   "AI-208 mein ghar se kaam kar sakti hu kya?",
 ];
 const prompts = [
@@ -68,6 +75,135 @@ async function api(path, opts = {}) {
   }
   return r.json();
 }
+async function streamChat(body, onEvent) {
+  const response = await fetch("/api/chat/stream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const message = (await response.json().catch(() => ({}))).detail;
+    throw new Error(
+      typeof message === "string"
+        ? message
+        : "Check your question and filters.",
+    );
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (buffer + value).split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = JSON.parse(line);
+        if (event.error) throw new Error(event.error);
+        if (event.result) return event.result;
+        onEvent(event);
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  throw new Error(
+    "The response ended early. Check chat history before retrying.",
+  );
+}
+
+function Account({ close, current }) {
+  const [signup, toggle] = useState(false),
+    [err, error] = useState(""),
+    [busy, wait] = useState(false);
+  async function submit(e) {
+    e.preventDefault();
+    wait(true);
+    error("");
+    const form = new FormData(e.currentTarget);
+    try {
+      await post(
+        "auth/" + (current ? "logout" : signup ? "signup" : "login"),
+        current ? {} : Object.fromEntries(form),
+      );
+      window.location.reload();
+    } catch (x) {
+      error(x.message);
+      wait(false);
+    }
+  }
+  return (
+    <div className="veil" onClick={close}>
+      <form
+        role="dialog"
+        aria-label="Account"
+        className="modal account"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={submit}
+      >
+        <div className="row between">
+          <h2>
+            {current
+              ? "Signed in as " + current
+              : signup
+                ? "Create account"
+                : "Sign in"}
+          </h2>
+          <button type="button" aria-label="Close" onClick={close}>
+            <X />
+          </button>
+        </div>
+        {!current && (
+          <>
+            <p>
+              Access saved chats and documents on this server. Guest files stay
+              in the guest workspace.
+            </p>
+            <label>
+              Username
+              <input
+                required
+                autoComplete="username"
+                name="username"
+                minLength={3}
+                maxLength={40}
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                required
+                minLength={10}
+                maxLength={128}
+                placeholder="10 or more characters"
+                name="password"
+                autoComplete={signup ? "new-password" : "current-password"}
+              />
+            </label>
+          </>
+        )}
+        {err && <p role="alert">{err}</p>}
+        <button className="primary" disabled={busy}>
+          {current ? "Sign out" : signup ? "Create account" : "Sign in"}
+        </button>
+        {!current && (
+          <button
+            type="button"
+            onClick={() => {
+              toggle(!signup);
+              error("");
+            }}
+          >
+            {signup ? "Use existing account" : "Create an account"}
+          </button>
+        )}
+      </form>
+    </div>
+  );
+}
+
 function Illustration() {
   return (
     <svg className="illustration" viewBox="0 0 212 134" aria-hidden="true">
@@ -240,6 +376,12 @@ function Answer({ item, open }) {
           <img src="/mark.svg" alt="" />
           Sift <span>{item.gemini ? "Gemini" : "Local extracts"}</span>
         </div>
+        {item.summary && (
+          <div className="insight">
+            <Calculator size={18} />
+            <strong>{item.summary}</strong>
+          </div>
+        )}
         {item.claims.length ? (
           item.claims.map((c, i) => (
             <div key={i} className="claim">
@@ -254,6 +396,12 @@ function Answer({ item, open }) {
         ) : (
           <p>{item.answer}</p>
         )}
+        <div className="proof">
+          {item.confidence && <span>{item.confidence}</span>}
+          {item.tools?.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
         <div className="row meta">
           <span>{item.elapsed} ms</span>
           <span>·</span>
@@ -276,6 +424,14 @@ function Answer({ item, open }) {
         <details>
           <summary>Retrieval details</summary>
           <div className="debug">
+            {item.timings && (
+              <p>
+                Scope {item.timings.scope} ms · Retrieval{" "}
+                {item.timings.retrieval} ms · Answer {item.timings.answer} ms ·
+                Cache {item.cache}
+              </p>
+            )}
+            {item.calibration && <p>{item.calibration}</p>}
             Search query · {item.query}
             {item.trace.map((t, i) => (
               <p key={i}>
@@ -341,6 +497,69 @@ function saveReport(data) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 500);
 }
+function PublishedResults() {
+  const { all, dev } = snapshot.metrics;
+  const percent = (k, n) => ((100 * k) / n).toFixed(2) + "%";
+  const count = Object.values(domains).reduce(
+    (n, s) => n + (s.questions || 0),
+    0,
+  );
+  return (
+    <details className="published">
+      <summary>
+        Published results · {all.queries.toLocaleString("en-US")} SQuAD
+        questions + {count.toLocaleString("en-US")} retrieval checks
+      </summary>
+      <p>
+        Recorded with the local English reader on {snapshot.documents} articles.
+        The dev subset is more informative because the reader was trained on
+        SQuAD.
+      </p>
+      <div className="tiles">
+        {[
+          [
+            percent(dev.retrieval_counts.rerank.paragraph_hit5, dev.answerable),
+            "Dev · paragraph in top 5",
+          ],
+          [
+            percent(dev.local_answer.exact_match, dev.answerable),
+            "Dev · exact answer",
+          ],
+          [
+            percent(all.local_answer.exact_match, all.answerable),
+            "Train + dev · exact answer",
+          ],
+          [
+            percent(
+              all.local_answer.negative_declined_control,
+              all.negative_probes,
+            ),
+            "Single-paragraph refusals",
+          ],
+        ].map(([n, label]) => (
+          <div key={label}>
+            <strong>{n}</strong>
+            <span>{label}</span>
+          </div>
+        ))}
+      </div>
+      <p>
+        On HotpotQA, linked search found all supporting titles in the top five
+        for {domains.hotpot.all5} of {domains.hotpot.questions} questions, up
+        from {domains.hotpot.initial_all5}. The additional checks each use
+        different sources and settings.
+      </p>
+      <a
+        href="https://github.com/snehaagarwal05/RAG_CHATBOT/tree/main/reports/squad2-v3"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Inspect scores and limitations ↗
+      </a>
+    </details>
+  );
+}
+
 function Evaluation({ report, run, busy, mode, judge, judgeResults }) {
   return (
     <div className="evaluations">
@@ -365,6 +584,7 @@ function Evaluation({ report, run, busy, mode, judge, judgeResults }) {
         Compare four search methods on 20 questions about three fictional
         placement notices. Your uploads stay separate.
       </p>
+      <PublishedResults />
       {mode === "gemini" && (
         <p>
           Running this test sends the sample texts and questions to Gemini for
@@ -388,7 +608,11 @@ function Evaluation({ report, run, busy, mode, judge, judgeResults }) {
               "BM25 keyword search",
               "Vector similarity",
               "Hybrid rank fusion",
-              mode === "lite" ? "Keyword reranking" : "Cross-encoder reranking",
+              mode === "lite"
+                ? "Keyword reranking"
+                : mode === "multi"
+                  ? "Multilingual similarity"
+                  : "Cross-encoder reranking",
             ].map((t, i) => (
               <div key={t}>
                 <small>0{i + 1}</small>
@@ -457,7 +681,9 @@ function Evaluation({ report, run, busy, mode, judge, judgeResults }) {
               {judgeResults?.map((v) => (
                 <p key={v.id}>
                   {v.id} · Faithfulness {pct(v.faithfulness)} · Answer relevancy{" "}
-                  {pct(v.relevance)}
+                  {pct(v.relevance)} · Context precision{" "}
+                  {pct(v.context_precision)} · Context recall{" "}
+                  {pct(v.context_recall)}
                 </p>
               ))}
             </div>
@@ -499,6 +725,29 @@ function App() {
     [remove, setRemove] = useState(null),
     [drag, setDrag] = useState(false);
   const [scores, setScores] = useState(null);
+  const [threads, setThreads] = useState([]),
+    [account, showAccount] = useState(false),
+    [dark, setDark] = useState(localStorage.getItem("sift-theme") === "dark");
+  const [status, setStatus] = useState(""),
+    [partial, setPartial] = useState(""),
+    [linked, setLinked] = useState(false),
+    [page, setPage] = useState(""),
+    [filename, setFilename] = useState("");
+  const refresh = () => api("threads").then(setThreads);
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("sift-theme", dark ? "dark" : "light");
+  }, [dark]);
+  function reopen(id) {
+    perform("Opening", async () => {
+      const turns = await api("threads/" + id);
+      setChat(turns);
+      setSelected(turns.at(-1).ids || docs.map((d) => d.id));
+      setPage("");
+      setFilename("");
+      navigate("chat");
+    });
+  }
   const upload = useRef(null),
     flow = useRef(null),
     field = useRef(null);
@@ -513,12 +762,13 @@ function App() {
       .then((x) => {
         setInfo(x);
         setSelected(x.documents.map((d) => d.id));
+        return refresh();
       })
       .catch((e) => setError(e.message));
   }, []);
   useEffect(() => {
     if (flow.current) flow.current.scrollTop = flow.current.scrollHeight;
-  }, [chat, waiting, view]);
+  }, [chat, waiting, view, partial]);
   useEffect(() => {
     function key(e) {
       if (e.key === "Escape") {
@@ -542,6 +792,8 @@ function App() {
     } finally {
       setPending("");
       setWaiting("");
+      setStatus("");
+      setPartial("");
     }
   }
   function navigate(k) {
@@ -550,6 +802,9 @@ function App() {
     if (mobile()) setSidebar(false);
   }
   function reset() {
+    setFilename("");
+    setPage("");
+    setLinked(false);
     setChat([]);
     setInput("");
     setError("");
@@ -565,15 +820,21 @@ function App() {
     return data.sample_ids;
   }
   function handleFiles(files) {
-    if (!files.length || busy) return;
+    if (!files.length || busy || info.demo) return;
     perform("Indexing files", async () => {
       navigate("chat");
       setChat([]);
       for (const f of files) {
         const form = new FormData();
         form.append("file", f);
-        const d = await api("documents", { method: "POST", body: form });
-        setInfo(d);
+        const { job } = await api("jobs", { method: "POST", body: form });
+        let d;
+        do {
+          await new Promise((resolve) => setTimeout(resolve, 400));
+          d = await api("jobs/" + job);
+        } while (d.state === "working");
+        if (d.state !== "ready") throw new Error(d.reason);
+        setInfo(await api("info"));
         setSelected((s) => [...new Set([...s, d.id])]);
       }
     });
@@ -591,13 +852,26 @@ function App() {
       let ids = selected;
       if (!docs.length && example) ids = await samples();
       if (!ids.length) throw new Error("Select a document first.");
-      const r = await post("chat", {
-        question: q,
-        ids,
-        history: chat.slice(-5).map((c) => c.question),
-        method: mode,
-        gemini: useAI,
-      });
+      setStatus("Searching selected passages");
+      setPartial("");
+      const r = await streamChat(
+        {
+          thread: info.demo ? null : chat.at(-1)?.thread,
+          filename,
+          page: page ? Number(page) : null,
+          multihop: linked,
+          question: q,
+          ids,
+          history: chat.slice(-5).map((c) => c.question),
+          method: mode,
+          gemini: useAI,
+        },
+        (event) => {
+          if (event.status) setStatus(event.status);
+          if (event.text) setPartial((previous) => previous + event.text);
+        },
+      );
+      if (!info.demo) await refresh();
       setChat((c) => [...c, { ...r, question: q }]);
     });
   }
@@ -622,7 +896,7 @@ function App() {
         <div className="row controls">
           <button
             aria-label="Attach files"
-            disabled={busy}
+            disabled={busy || info.demo}
             onClick={() => upload.current.click()}
           >
             <Paperclip />
@@ -631,10 +905,38 @@ function App() {
           <button aria-label="Search settings" onClick={() => setMenu(!menu)}>
             <SlidersHorizontal />
             {methodNames[mode]}
+            {filename || page || linked ? " · Filtered" : ""}
             <ChevronDown size={14} />
           </button>
           {menu && (
             <div className="popover">
+              <small>FILTER EVIDENCE</small>
+              <div className="filters">
+                <input
+                  aria-label="File name filter"
+                  placeholder="File name contains"
+                  value={filename}
+                  onChange={(e) => setFilename(e.target.value)}
+                />
+                <input
+                  aria-label="Page filter"
+                  placeholder="Page"
+                  type="number"
+                  min="1"
+                  max="500"
+                  value={page}
+                  onChange={(e) => setPage(e.target.value)}
+                />
+              </div>
+              <label className="linkcheck">
+                <input
+                  type="checkbox"
+                  checked={linked}
+                  onChange={(e) => setLinked(e.target.checked)}
+                />{" "}
+                Search linked passages
+              </label>
+              <hr />
               <small>SEARCH METHOD</small>
               {Object.keys(methodNames).map((k) => (
                 <button
@@ -749,6 +1051,46 @@ function App() {
                 </button>
               ))}
             </nav>
+            {!!threads.length && (
+              <details className="recents" open>
+                <summary>
+                  <History size={15} /> Recent chats
+                </summary>
+                <div>
+                  {threads.map((t) => (
+                    <div key={t.id} className="threadrow">
+                      <button
+                        disabled={busy}
+                        className={
+                          chat.at(-1)?.thread === t.id ? "current" : ""
+                        }
+                        onClick={() => reopen(t.id)}
+                        title={t.title}
+                      >
+                        {t.title}
+                      </button>
+                      <button
+                        disabled={busy}
+                        aria-label={"Delete chat " + t.title}
+                        onClick={() =>
+                          perform("Deleting", async () => {
+                            if (
+                              !window.confirm("Delete this saved conversation?")
+                            )
+                              return;
+                            await api("threads/" + t.id, { method: "DELETE" });
+                            if (chat.at(-1)?.thread === t.id) reset();
+                            await refresh();
+                          })
+                        }
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
             <div className="row between sectionTitle">
               <div className="row">
                 Documents <span>{docs.length}</span>
@@ -773,6 +1115,7 @@ function App() {
             </div>
             <button
               className="drop"
+              hidden={info.demo}
               disabled={busy}
               onClick={() => upload.current.click()}
             >
@@ -812,6 +1155,7 @@ function App() {
                   </button>
                   <button
                     className="trash"
+                    hidden={info.demo}
                     disabled={busy}
                     aria-label={"Remove " + d.name}
                     onClick={() => setRemove(d)}
@@ -823,6 +1167,7 @@ function App() {
             </div>
             <button
               className="examples"
+              hidden={info.demo}
               disabled={busy}
               onClick={() => perform("Loading examples", samples)}
             >
@@ -835,13 +1180,15 @@ function App() {
             </button>
             <div className="status">
               <span className="dot" />
-              {info.mode === "lite"
-                ? "Offline lite"
-                : info.mode === "gemini"
-                  ? "Gemini embeddings"
-                  : info.mode
-                    ? "Local neural search"
-                    : "Connecting…"}
+              {info.mode === "multi"
+                ? "Multilingual"
+                : info.mode === "lite"
+                  ? "Offline lite"
+                  : info.mode === "gemini"
+                    ? "Gemini embeddings"
+                    : info.mode
+                      ? "Local neural search"
+                      : "Connecting…"}
               <button
                 aria-label="About this workspace"
                 onClick={() => setPanel("help")}
@@ -872,9 +1219,28 @@ function App() {
                   : "New chat"}
             </b>
           </div>
-          <button className="secondary" disabled={busy} onClick={reset}>
-            <Plus /> New chat
-          </button>
+          <div className="row actions">
+            <button
+              aria-label={dark ? "Light mode" : "Dark mode"}
+              onClick={() => setDark(!dark)}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </button>
+            {!info.demo && (
+              <button
+                className="signin"
+                aria-label="Account"
+                disabled={busy}
+                onClick={() => showAccount(true)}
+              >
+                <UserRound />
+                <span>{info.username || "Sign in"}</span>
+              </button>
+            )}
+            <button className="secondary" disabled={busy} onClick={reset}>
+              <Plus /> New chat
+            </button>
+          </div>
         </header>
         {error && (
           <div role="alert">
@@ -916,7 +1282,12 @@ function App() {
                   <>
                     <div className="question">{waiting}</div>
                     <div className="row loading">
-                      <Spinner /> Finding supporting passages…
+                      {partial || (
+                        <>
+                          <Spinner />
+                          {status || "Finding supporting passages"}…
+                        </>
+                      )}
                     </div>
                   </>
                 )}
@@ -970,17 +1341,22 @@ function App() {
           </section>
         )}
       </main>
+      {account && (
+        <Account close={() => showAccount(false)} current={info.username} />
+      )}
       {panel === "help" ? (
         <div className="veil" onClick={() => setPanel(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2>About this workspace</h2>
             <p>
               Search uses{" "}
-              {info.mode === "neural"
-                ? "MiniLM, BM25 and a cross-encoder"
-                : info.mode === "lite"
-                  ? "local hashed features and BM25"
-                  : "Gemini embeddings, BM25 and a cross-encoder"}
+              {info.mode === "multi"
+                ? "multilingual MiniLM and BM25"
+                : info.mode === "neural"
+                  ? "MiniLM, BM25 and a cross-encoder"
+                  : info.mode === "lite"
+                    ? "local hashed features and BM25"
+                    : "Gemini embeddings, BM25 and a cross-encoder"}
               .{" "}
               {info.mode === "gemini"
                 ? "Text and queries go to Google for embedding."
@@ -993,9 +1369,9 @@ function App() {
                 : "Install Tesseract and restart for OCR"}
             </p>
             <p>
-              Documents stay on this server. Keep this browser’s cookies to find
-              them again. Starting a new chat clears the current conversation.
-              Changing the source selection also clears it.
+              Use Recent chats to reopen a conversation. Guest access depends on
+              this browser’s cookies. Removing a document clears saved turns
+              that use it.
             </p>
             <button className="primary" onClick={() => setPanel(null)}>
               Got it
@@ -1016,8 +1392,8 @@ function App() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2>Remove this file?</h2>
             <p>
-              {remove.name} and its search index will be removed. This will
-              clear the chat.
+              {remove.name} and its search index will be removed. This will also
+              remove saved turns using this file.
             </p>
             <div className="row">
               <button className="secondary" onClick={() => setRemove(null)}>
@@ -1034,6 +1410,7 @@ function App() {
                     setSelected(selected.filter((id) => id !== remove.id));
                     setChat([]);
                     setRemove(null);
+                    await refresh();
                   })
                 }
               >

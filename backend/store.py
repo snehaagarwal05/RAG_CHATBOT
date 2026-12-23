@@ -6,9 +6,11 @@ import sqlite3
 import threading
 import uuid
 
+import numpy as np
+
 from qdrant_client import QdrantClient, models
 
-from .documents import chunk_pages, extract
+from .documents import chunk_pages, extract, tidy
 from .search import SearchScope
 
 
@@ -157,7 +159,7 @@ class Store:
             filt = self._filter(owner, ids)
             if self._snapshot is not None and self._snapshot[0] == key:
                 return self._snapshot[1], filt
-            rows = []
+            rows, vectors = [], {}
             cursor = None
             while True:
                 items, cursor = self.vec.scroll(
@@ -166,13 +168,35 @@ class Store:
                     offset=cursor,
                     limit=256,
                     with_payload=True,
-                    with_vectors=False,
+                    with_vectors=True,
                 )
-                rows.extend({**d.payload, "id": d.id} for d in items)
+                for item in items:
+                    vectors[item.id] = np.asarray(item.vector, dtype="float32")
+                    rows.append({**item.payload, "id": item.id})
                 if cursor is None:
                     break
             rows.sort(key=lambda d: (d["name"], d["page"], d["text"]))
-            snapshot = SearchScope(rows)
+            # Read a bounded parent section after a child hit. Keep long pages local
+            # to their matching chunk so a distant paragraph cannot supply evidence.
+            grouped = {}
+            for row in rows:
+                grouped.setdefault(row["doc_id"], []).append(row)
+            for doc_id, chunks in grouped.items():
+                record = self.db.execute(
+                    "SELECT pages FROM docs WHERE owner=? AND id=?", (owner, doc_id)
+                ).fetchone()
+                pages = json.loads(record["pages"])
+                for row in chunks:
+                    text = tidy(pages[row["page"] - 1]["text"])
+                    if (
+                        text != tidy(row["text"])
+                        and len(text) <= 1800
+                        and len(text.split()) <= 260
+                    ):
+                        row["parent"] = text
+            matrix = np.stack([vectors[row["id"]] for row in rows])
+            matrix /= np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-10)
+            snapshot = SearchScope(rows, matrix)
             self._snapshot = key, snapshot
             return snapshot, filt
 

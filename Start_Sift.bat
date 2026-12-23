@@ -5,10 +5,10 @@ title Sift - document workspace
 echo Starting Sift. This window runs the local server.
 echo Use a short folder path such as D:\Sift if Windows reports long file names.
 set "REQ=requirements-ai.txt"
-set "STAMP=.venv\sift-ai-qa.ready"
+set "STAMP=.venv\sift-ai-v3.ready"
 if /I "%~1"=="--lite" (
   set "REQ=requirements.txt"
-  set "STAMP=.venv\sift-lite.ready"
+  set "STAMP=.venv\sift-lite-v3.ready"
 )
 if exist ".venv\Scripts\python.exe" goto packages
 python -c "import sys; assert (3,11) <= sys.version_info[:2] <= (3,13) and sys.maxsize > 2**32" >nul 2>&1
@@ -33,7 +33,7 @@ echo Installing dependencies in a private environment. Internet is needed for se
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r "%REQ%"
 if errorlevel 1 goto failed
 echo ready>"%STAMP%"
-echo ready>".venv\sift-lite.ready"
+echo ready>".venv\sift-lite-v3.ready"
 :startserver
 ".venv\Scripts\python.exe" run.py %*
 if errorlevel 1 goto failed

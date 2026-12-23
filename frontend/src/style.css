@@ -990,3 +990,275 @@ tbody tr:last-child {
     margin: 14px 4px;
   }
 }
+[hidden] {
+  display: none !important;
+}
+.recents {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.recents summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  cursor: pointer;
+}
+.recents > div {
+  max-height: 126px;
+  overflow: auto;
+  margin-top: 6px;
+}
+.threadrow {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.threadrow button:first-child {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 8px;
+  font-size: 12px;
+}
+.threadrow .current,
+.proof span,
+.insight {
+  background: var(--soft);
+  color: var(--green);
+}
+.threadrow button:last-child {
+  color: var(--muted);
+}
+.proof {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.proof span {
+  font-size: 11px;
+  font-weight: 550;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.insight {
+  display: flex;
+  align-items: flex-start;
+  padding: 14px;
+  gap: 10px;
+  line-height: 1.6;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.insight svg {
+  flex: none;
+  margin-top: 3px;
+}
+.account label,
+.account input {
+  display: block;
+  width: 100%;
+  font-size: 13px;
+}
+.account input,
+.filters input {
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  min-width: 0;
+}
+.account input {
+  margin: 7px 0 18px;
+}
+.signin {
+  font-size: 13px;
+}
+.signin span {
+  max-width: 145px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px;
+  gap: 6px;
+  padding: 6px;
+}
+.filters input {
+  font-size: 12px;
+  padding: 7px;
+}
+.linkcheck {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 7px;
+}
+.popover {
+  max-height: min(420px, 58vh);
+  overflow-y: auto;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e0ede6;
+  --green: #98dcb0;
+  --soft: #1f4134;
+  --line: #344b40;
+  --muted: #acbcb3;
+  --paper: #111e19;
+}
+[data-theme="dark"]
+  :is(
+    aside,
+    nav,
+    .modal,
+    .popover,
+    .composer,
+    .drop,
+    .examples,
+    .result,
+    .tiles > div,
+    .source,
+    .sheet,
+    .panel,
+    .steps > div,
+    .doc,
+    .account,
+    .question,
+    .eval,
+    .sidepanel,
+    blockquote
+  ) {
+  background: #192b23;
+  color: #e0ede6;
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  :is(
+    header,
+    main,
+    .bottom,
+    .welcome,
+    .status,
+    .conversation,
+    .answer,
+    .controls,
+    table,
+    th,
+    td,
+    .controls button,
+    .debug,
+    textarea,
+    pre,
+    .turn
+  ) {
+  background: var(--paper);
+  color: #e0ede6;
+  border-color: var(--line);
+}
+[data-theme="dark"]
+  :is(
+    h1,
+    h2,
+    h3,
+    p,
+    b,
+    strong,
+    summary,
+    .brand,
+    .docName,
+    .author,
+    .claim,
+    label,
+    .signin,
+    nav button,
+    .sectionTitle,
+    .meta,
+    .status span
+  ) {
+  color: #e0ede6;
+}
+[data-theme="dark"]
+  :is(
+    .claim .cite,
+    .examples span,
+    .docName span,
+    .drop span,
+    .insight strong,
+    small,
+    .welcome p,
+    .sectionTitle span,
+    nav .active,
+    .loading
+  ) {
+  color: var(--green);
+}
+[data-theme="dark"]
+  :is(.cite, nav button.active, button:hover, .sectionTitle span) {
+  background: var(--soft);
+}
+[data-theme="dark"] :is(.primary, .send) {
+  background: #23714e;
+  color: white;
+}
+[data-theme="dark"] :is(.secondary, .close) {
+  color: #d1e3da;
+  background: #243b30;
+}
+[data-theme="dark"] :is(header, nav, .doc, .recents, .sectionTitle) {
+  border-color: var(--line);
+}
+@media (max-width: 620px) {
+  header .actions {
+    gap: 3px;
+  }
+  .signin span {
+    display: none;
+  }
+  header .actions button {
+    padding: 8px;
+  }
+  .recents > div {
+    max-height: 90px;
+  }
+  .popover {
+    max-height: 48vh;
+  }
+  .proof {
+    gap: 4px;
+  }
+}
+.published {
+  margin-block: 1.25rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.published summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.published a {
+  color: var(--green);
+  font-weight: 600;
+}
+.published .tiles strong,
+.published .tiles span {
+  display: block;
+}
+.published .tiles strong {
+  font-size: 1.35rem;
+}
