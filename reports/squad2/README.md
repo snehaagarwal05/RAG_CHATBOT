@@ -1,5 +1,7 @@
 # Sift on SQuAD 2.0
 
+> **Baseline run.** This report preserves the original sentence extractor and timings. See the [new local reader comparison](../squad2-qa/README.md) for the current run. To reproduce this baseline, use [the original benchmark revision](https://github.com/snehaagarwal05/RAG_CHATBOT/tree/af5faa10f13193db4da1c00846d56fbad3e5107d).
+
 **120 documents · 3,860 source paragraphs · 5,121 indexed chunks · 1,440 distinct questions**
 
 Every query searched the entire corpus. The main retrieval target is the annotated paragraph within the correct article. Sift ranked this paragraph first on **1,053/1,200 (87.75%)** of the answerable questions and retrieved it in the top five on **1,157/1,200 (96.42%)**.

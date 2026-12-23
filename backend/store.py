@@ -9,6 +9,7 @@ import uuid
 from qdrant_client import QdrantClient, models
 
 from .documents import chunk_pages, extract
+from .search import SearchScope
 
 
 class Store:
@@ -16,6 +17,7 @@ class Store:
         folder.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.model = model
+        self._snapshot = None
         self.db = sqlite3.connect(folder / "library.db", check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.execute("""CREATE TABLE IF NOT EXISTS docs(
@@ -31,6 +33,7 @@ class Store:
             )
 
     def close(self):
+        self._snapshot = None
         self.vec.close()
         self.db.close()
 
@@ -93,6 +96,7 @@ class Store:
             except Exception:
                 self._purge(owner, identifier)
                 raise
+            self._snapshot = None
             return identifier
 
     def _filter(self, owner, ids):
@@ -120,6 +124,7 @@ class Store:
         with self.lock:
             if identifier not in {d["id"] for d in self.documents(owner)}:
                 raise KeyError("Unknown document.")
+            self._snapshot = None
             self._purge(owner, identifier)
             with self.db:
                 self.db.execute(
@@ -147,7 +152,11 @@ class Store:
                 ids = sorted(valid)
             if not ids or not set(ids) <= valid:
                 raise ValueError("Choose at least one available document.")
+            # Bound memory to the last scope. Check access before every cache hit.
+            key = (owner, frozenset(ids))
             filt = self._filter(owner, ids)
+            if self._snapshot is not None and self._snapshot[0] == key:
+                return self._snapshot[1], filt
             rows = []
             cursor = None
             while True:
@@ -163,7 +172,9 @@ class Store:
                 if cursor is None:
                     break
             rows.sort(key=lambda d: (d["name"], d["page"], d["text"]))
-            return rows, filt
+            snapshot = SearchScope(rows)
+            self._snapshot = key, snapshot
+            return snapshot, filt
 
     def similarities(self, query, filt):
         vector = self.model.embed([query], query=True)[0]

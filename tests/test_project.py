@@ -153,6 +153,29 @@ class TestApp(unittest.TestCase):
         self.assertTrue(res["abstained"])
         self.assertFalse(res["claims"])
 
+    def test_notice_fields_and_identifier_scope(self):
+        self.seed()
+        for question in (
+            "What is the maximum age for CS-471?",
+            "What is the exact joining date of CS-471?",
+            "What is the stipend for CS-47?",
+        ):
+            self.assertTrue(self.ask(question)["abstained"], question)
+        self.assertIn("5 pm IST", self.ask("When does CS-417 close?")["answer"])
+
+    def test_local_answer_and_citation(self):
+        self.add("event.txt", b"The concert took place in Berlin on Sunday.")
+        result = self.ask("Where did the concert take place?")
+        self.assertIn("Berlin", result["answer"])
+        claim = result["claims"][0]
+        self.assertIn(claim["text"], claim["source"]["quote"])
+        if self.c.get("/api/info").json()["reader"] == "qa":
+            self.assertEqual(result["answer"], "Berlin")
+            self.assertIn("Sunday", claim["source"]["quote"])
+            self.assertTrue(self.ask("What was the ticket price?")["abstained"])
+            self.assertTrue(self.ask("word " * 270)["abstained"])
+            self.assertTrue(self.ask("a " * 620, method="vector")["abstained"])
+
     def test_chunk_limits(self):
         m = Model("lite", ".")
         chunks = chunk_pages(
@@ -227,6 +250,8 @@ class TestApp(unittest.TestCase):
         data = self.c.post("/api/benchmark").json()
         self.assertEqual((data["n"], data["unknown"]), (16, 4))
         self.assertEqual(len(data["metrics"]), 4)
+        if main.MODE == "neural":
+            self.assertEqual((data["missed"], data["refusals"]), (0, 4))
         self.assertTrue(0 <= data["metrics"]["rerank"]["recall"] <= 1)
         self.assertFalse(self.c.get("/api/info").json()["documents"])
         if os.getenv("SIFT_REPORT"):

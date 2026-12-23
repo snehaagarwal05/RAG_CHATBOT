@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.compare_squad import changes, compare
 from scripts.squad_data import read_split
 from scripts.squad_scores import (
     MODES,
@@ -22,6 +23,19 @@ class TestSquadMetrics(unittest.TestCase):
         self.assertEqual(answer_scores("Located in Kolkata.", refs), (0, 0.5, 1))
         self.assertEqual(answer_scores("", refs), (0, 0.0, 0))
         self.assertEqual(answer_scores("2024", [{"text": "20"}]), (0, 0.0, 0))
+
+    def test_pairing_counts_both_gains_and_losses(self):
+        pairs = [(0, 1), (1, 1), (1, 0), (0, 0), (0, 1)]
+        self.assertEqual(
+            changes(pairs, bool), {"before": 2, "after": 3, "gained": 2, "lost": 1}
+        )
+        with self.assertRaisesRegex(ValueError, "differ"):
+            compare({"x": {}}, {"y": {}})
+        with self.assertRaisesRegex(ValueError, "differ"):
+            compare(
+                {"x": {"source": "a", "answerable": "1"}},
+                {"x": {"source": "a", "answerable": "0"}},
+            )
 
     def test_article_and_paragraph(self):
         row = {"source": "dev-001/4", "bm25": "dev-001/5 dev-005/4 dev-001/4 dev-001/4"}

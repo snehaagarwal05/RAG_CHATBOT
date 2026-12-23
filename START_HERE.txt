@@ -7,14 +7,16 @@ SIFT    |    WINDOWS QUICK START
 5. Try Evaluation > Run benchmark. The CSV button saves the details.
 
 Use 64-bit Python 3.11, 3.12 or 3.13. Internet is needed for installation.
-The first full run installs Python packages and downloads about 175 MiB of
+The first full run installs Python packages and downloads about 300 MiB of
 model files. No Node.js setup or Gemini key is required for this mode.
 
 If model downloads fail, start Quick_Demo.bat. It uses simpler search and a
 separate local index. It still needs internet to install Python packages once.
 
-Local answers quote passages. For generated answers, read the Gemini section
-in README.md. For scanned PDFs or images, install Tesseract OCR and restart.
+Open the source chip to see the passage behind a short answer. To skip the
+extra reader download, set SIFT_READER=sentences in .env and restart.
+For generated answers, read the Gemini section in README.md.
+For scanned PDFs or images, install Tesseract OCR and restart.
 
 Stop the server with Ctrl+C. Uploaded files are stored locally. Use the same
 browser and address to find them again. Never share your .env or data folder.

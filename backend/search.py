@@ -71,26 +71,45 @@ def normal(v):
     return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-10)
 
 
+class SearchScope:
+    """Read-only snapshot of the selected passages with reusable BM25 postings."""
+
+    def __init__(self, rows):
+        self.rows = tuple(rows)
+        self.by_id = {r["id"]: r for r in self.rows}
+        self.postings = {}
+        lengths = []
+        for i, row in enumerate(self.rows):
+            counts = Counter(tokens(row["text"]))
+            lengths.append(sum(counts.values()))
+            for term, frequency in counts.items():
+                self.postings.setdefault(term, []).append((i, frequency))
+        avg = sum(lengths) / max(len(lengths), 1) or 1
+        self.norms = [1.5 * (0.25 + 0.75 * length / avg) for length in lengths]
+
+    def __iter__(self):
+        return iter(self.rows)
+
+    def __getitem__(self, index):
+        return self.rows[index]
+
+    def __len__(self):
+        return len(self.rows)
+
+    def score(self, question):
+        scores = Counter()
+        for term in sorted(set(tokens(question))):
+            hits = self.postings.get(term, ())
+            idf = math.log1p((len(self) - len(hits) + 0.5) / (len(hits) + 0.5))
+            for i, tf in hits:
+                scores[i] += idf * tf * 2.5 / (tf + self.norms[i])
+        # Preserve document order for ties, even across different query terms.
+        return {self.rows[i]["id"]: scores[i] for i in sorted(scores)}
+
+
 def bm25(question, docs):
-    rows = [Counter(tokens(d["text"])) for d in docs]
-    n = len(rows)
-    avg = sum(sum(x.values()) for x in rows) / max(n, 1) or 1
-    freq = Counter(t for row in rows for t in row)
-    terms = sorted(set(tokens(question)))
-    result = {}
-    for doc, row in zip(docs, rows):
-        norm = 1.5 * (0.25 + 0.75 * sum(row.values()) / avg)
-        val = sum(
-            math.log1p((n - freq[t] + 0.5) / (freq[t] + 0.5))
-            * row[t]
-            * 2.5
-            / (row[t] + norm)
-            for t in terms
-            if row[t]
-        )
-        if val > 0:
-            result[doc["id"]] = val
-    return result
+    scope = docs if isinstance(docs, SearchScope) else SearchScope(docs)
+    return scope.score(question)
 
 
 @lru_cache(maxsize=1)
@@ -111,6 +130,7 @@ class Model:
         if mode not in ("lite", "neural", "gemini"):
             raise ValueError("SIFT_ENCODER must be neural, lite or gemini.")
         self.mode = mode
+        self.reader = None
         self.dim = 768 if mode == "gemini" else 384
         self.boundary = {"lite": 0.12, "neural": 0.31, "gemini": 0.55}[mode]
         if mode == "lite":
@@ -123,6 +143,13 @@ class Model:
             self.encoder = TextEmbedding(
                 "sentence-transformers/all-MiniLM-L6-v2", **opts
             )
+            reader = os.getenv("SIFT_READER", "qa")
+            if reader not in {"qa", "sentences"}:
+                raise ValueError("SIFT_READER must be qa or sentences.")
+            if reader == "qa":
+                from .reader import Reader
+
+                self.reader = Reader(cache)
         if mode == "gemini":
             google_client()
         self.reranker = TextCrossEncoder("Xenova/ms-marco-MiniLM-L-6-v2", **opts)
@@ -192,8 +219,12 @@ def rewrite(question, history):
     return q
 
 
+def identifiers(text):
+    return set(CODE.findall(text.casefold()))
+
+
 def ranking(query, rows, sem, model, rerank=True):
-    index = {r["id"]: r for r in rows}
+    index = rows.by_id if isinstance(rows, SearchScope) else {r["id"]: r for r in rows}
     lex = bm25(query, rows)
     lists = {
         "bm25": sorted(lex, key=lex.get, reverse=True),
@@ -209,15 +240,15 @@ def ranking(query, rows, sem, model, rerank=True):
     scoring = {}
     if rerank and selected:
         neural = model.score(query, [index[i] for i in selected])
+        matched = {i: identifiers(index[i]["text"]) for i in selected} if codes else {}
         for i, score in zip(selected, neural):
-            content = index[i]["text"].casefold()
-            literal = any(code in content for code in codes)
+            literal = bool(codes and matched[i].intersection(codes))
             scoring[i] = score + (3.5 if model.mode != "lite" else 0.5) * int(literal)
         order = sorted(selected, key=scoring.get, reverse=True)
         # Cover each requested identifier before filling the remaining slots.
         first = []
         for code in codes[:5]:
-            hit = next((k for k in order if code in index[k]["text"].casefold()), None)
+            hit = next((k for k in order if code in matched[k]), None)
             if hit and hit not in first:
                 first.append(hit)
         lists["rerank"] = first + [k for k in order if k not in first]
@@ -319,7 +350,34 @@ evidence for the request or either side of a comparison, return an empty array. 
     return verified if isinstance(raw, list) and len(raw) == len(verified) else []
 
 
-def local_answer(query, docs, strict=True):
+def wants_passages(query, top, codes):
+    """Route broad or conditional requests before running the English reader."""
+    if len(codes) > 1 or re.search(
+        r"\b(compare|both|versus|difference|vs)\b", query, re.I
+    ):
+        return True
+    if re.search(
+        r"\b(kya|hai|hain|kab|kitn[ai]|mujhe|kaise|liye|mein|uska|ghar|chalega|kharcha)\b",
+        query,
+        re.I,
+    ):
+        return True
+    if re.match(
+        r"^(can|could|is|are|do|does|did|has|have|will|would|should)\b", query, re.I
+    ):
+        return True
+    # Keep units, deadlines and eligibility conditions together in job notices.
+    return bool(
+        CODE.search(top)
+        and re.search(
+            r"\b(internship|fellowship|vacancy|recruitment|stipend|job|salary|offer)\b",
+            top,
+            re.I,
+        )
+    )
+
+
+def local_answer(query, docs, strict=True, *, reader=None):
     """Extractive mode. Always show verbatim text. Do not invent a summary."""
     codes = list(dict.fromkeys(v.casefold() for v in CODE.findall(query)))
     ask = concepts(query) - set(codes)
@@ -339,6 +397,33 @@ def local_answer(query, docs, strict=True):
         keywords = ask
     if not docs:
         return []
+    if codes:
+        if len(codes) > 5:
+            return []
+        docs = [r for r in docs if identifiers(r["text"]).intersection(codes)]
+        if not docs:
+            return []
+    if (
+        reader is not None
+        and not broad
+        and not wants_passages(query, docs[0]["text"], codes)
+    ):
+        hit = reader.extract(query, docs)
+        if not hit:
+            return []
+        row, span = hit
+        return [{"text": span.text, "source": source(row, span.quote)}]
+    # A similar notice can mention a deadline or CGPA while omitting the
+    # requested joining date or age. Require that field in the actual quote.
+    required = keywords & {
+        "age",
+        "join",
+        "cgpa",
+        "stipend",
+        "backlogs",
+        "manager",
+        "ppo",
+    }
     candidates = []
     for rank, row in enumerate(docs):
         text = tidy(row["text"])
@@ -405,6 +490,8 @@ def local_answer(query, docs, strict=True):
             and (len(keywords) >= 4 or relevant < 0.55)
         ):
             quote = " ".join(sentences)
+        if strict and not broad and required and not required <= concepts(quote):
+            continue
         score = (
             0.58 / (1 + rank)
             + 0.42 * relevant
@@ -425,10 +512,26 @@ def local_answer(query, docs, strict=True):
         return picked if len(picked) == 2 else []
     for code in codes[:5] or [None]:
         matching = [
-            x for x in candidates if code is None or code in x[1]["text"].casefold()
+            x for x in candidates if code is None or code in identifiers(x[1]["text"])
         ]
         if not matching:
             return []
+        # Surface alternative pay figures from separate notices for one code.
+        # Do not silently choose one amount when the uploaded versions disagree.
+        if len(codes) == 1 and "stipend" in required and not broad:
+            amounts, seen_docs = set(), set()
+            for _, row, quote in matching:
+                figures = tuple(re.findall(r"(?<![-\d])\d[\d,]*(?:\.\d+)?", quote))
+                if (
+                    figures
+                    and figures not in amounts
+                    and row["doc_id"] not in seen_docs
+                ):
+                    amounts.add(figures)
+                    seen_docs.add(row["doc_id"])
+                    picked.append({"text": quote, "source": source(row, quote)})
+            if picked:
+                return picked
         for score, row, quote in matching[: 3 if broad else 1]:
             if not any(claim["source"]["id"] == row["id"] for claim in picked):
                 picked.append({"text": quote, "source": source(row, quote)})

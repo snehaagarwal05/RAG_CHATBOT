@@ -28,9 +28,30 @@ def source_id(row):
     return f"{Path(row['name']).stem}/{row['page']}"
 
 
+def extract_result(question, hits, reader):
+    """Only the question and live ranked chunks go to the local answerer."""
+    from backend.documents import tidy
+    from backend.search import local_answer
+
+    tick = time.perf_counter()
+    claims = local_answer(question, hits, reader=reader)
+    elapsed = (time.perf_counter() - tick) * 1000
+    evidence = {row["id"]: tidy(row["text"]) for row in hits}
+    for claim in claims:
+        src = claim["source"]
+        if claim["text"] not in src["quote"] or src["quote"] not in evidence[src["id"]]:
+            raise ValueError("Local answer or quote is outside the retrieved passage")
+    return {
+        "prediction": " ".join(c["text"] for c in claims),
+        "citations": [source_id(c["source"]) for c in claims],
+        "quotes": [c["source"]["quote"] for c in claims],
+        "extract_ms": round(elapsed, 3),
+    }
+
+
 def worker(index, queries, spool):
     """Each process opens its own local copy of the same closed index."""
-    from backend.search import local_answer, ranking, rewrite
+    from backend.search import ranking, rewrite
     from backend.store import Store
 
     store = Store(index, model())
@@ -46,17 +67,13 @@ def worker(index, queries, spool):
                 sem = store.similarities(q, filt)
                 ranks = ranking(q, rows, sem, store.model, True)
                 t2 = time.perf_counter()
-                claims = local_answer(q, ranks["rerank"])
-                t3 = time.perf_counter()
                 row = {
                     "id": qid,
                     "rankings": {
                         key: [source_id(r) for r in hits] for key, hits in ranks.items()
                     },
-                    "prediction": " ".join(c["text"] for c in claims),
-                    "citations": [source_id(c["source"]) for c in claims],
                     "retrieval_ms": round((t2 - t0) * 1000, 3),
-                    "extract_ms": round((t3 - t2) * 1000, 3),
+                    **extract_result(q, ranks["rerank"], store.model.reader),
                 }
                 print(json.dumps(row, ensure_ascii=False), file=out, flush=True)
                 if i % 25 == 0 or i == 1 or i == len(queries):
@@ -114,7 +131,9 @@ def check_negatives(folder, cases, output):
                 if set(sem) - {r["id"] for r in group} or not sem:
                     raise ValueError("Paragraph filter mismatch")
                 ranks = ranking(q, group, sem, store.model, True)
-                declined = not local_answer(q, ranks["rerank"])
+                declined = not local_answer(
+                    q, ranks["rerank"], reader=store.model.reader
+                )
                 print(
                     json.dumps({"id": case["id"], "declined": declined}),
                     file=out,

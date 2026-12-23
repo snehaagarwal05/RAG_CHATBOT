@@ -45,7 +45,7 @@ def evaluate(store):
                 "all5": int(got == expected) if expected else None,
             }
         final = ranks["rerank"]
-        ans = local_answer(q, final)
+        ans = local_answer(q, final, reader=store.model.reader)
         results.append(
             {
                 **sample,
@@ -68,6 +68,7 @@ def evaluate(store):
         "metrics": metrics,
         "results": results,
         "mode": store.model.mode,
+        "reader": "qa" if store.model.reader else "sentences",
         "median": round(statistics.median(r["elapsed"] for r in results), 1),
         "n": len(labeled),
         "unknown": len(unknown),
