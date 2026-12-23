@@ -1,0 +1,175 @@
+{
+  "dataset": "SQuAD 2.0",
+  "seed": "sift-squad2-v1",
+  "source_sha256": {
+    "dev": "80a5225e94905956a6446d296ca1093975c4d3b3260f1d6c8f68bc2ab77182d8",
+    "train": "68dcfbb971bd3e96d5b46c7177b16c1a4e7d4bdef19fb204502738552dede002"
+  },
+  "workers": 2,
+  "documents": 120,
+  "paragraphs": 3860,
+  "chunks": 5121,
+  "runtime": {
+    "python": "3.12.16",
+    "system": "Linux",
+    "fastembed": "0.10.0",
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "qdrant-client": "1.21.0",
+    "tokenizers": "0.23.3"
+  },
+  "backend_sha256": {
+    "documents.py": "8ad01acb41ca77c3facd8ea3dd6dda895dfeaf8babb6d7f4e811f6cf1808a362",
+    "search.py": "c236e250e4024383b09aa1d704e32c1686d69b7796348d8e7fcbed7347fb7d62",
+    "store.py": "d3ca25ccabcfbcc3123e5b77b498fbcb1ce0fb1a0fe58f437cdfbe0ebd10402e"
+  },
+  "metrics": {
+    "all": {
+      "queries": 1440,
+      "answerable": 1200,
+      "negative_probes": 240,
+      "retrieval_counts": {
+        "bm25": {
+          "paragraph_hit1": 876,
+          "paragraph_hit5": 1071,
+          "paragraph_mrr5": 0.797167,
+          "article_hit1": 1052,
+          "article_hit5": 1147
+        },
+        "vector": {
+          "paragraph_hit1": 814,
+          "paragraph_hit5": 1065,
+          "paragraph_mrr5": 0.762028,
+          "article_hit1": 1056,
+          "article_hit5": 1135
+        },
+        "hybrid": {
+          "paragraph_hit1": 925,
+          "paragraph_hit5": 1119,
+          "paragraph_mrr5": 0.836542,
+          "article_hit1": 1092,
+          "article_hit5": 1166
+        },
+        "rerank": {
+          "paragraph_hit1": 1053,
+          "paragraph_hit5": 1157,
+          "paragraph_mrr5": 0.915167,
+          "article_hit1": 1145,
+          "article_hit5": 1181
+        }
+      },
+      "local_answer": {
+        "answered": 1103,
+        "exact_match": 3,
+        "mean_token_f1": 0.150134,
+        "span_found": 847,
+        "gold_cited": 984,
+        "span_plus_citation": 837,
+        "negative_declined_open": 32,
+        "negative_declined_control": 41
+      },
+      "retrieval_ms": {
+        "median": 1720.55,
+        "p95": 3033.348
+      }
+    },
+    "dev": {
+      "queries": 420,
+      "answerable": 350,
+      "negative_probes": 70,
+      "retrieval_counts": {
+        "bm25": {
+          "paragraph_hit1": 265,
+          "paragraph_hit5": 315,
+          "paragraph_mrr5": 0.819,
+          "article_hit1": 314,
+          "article_hit5": 335
+        },
+        "vector": {
+          "paragraph_hit1": 243,
+          "paragraph_hit5": 314,
+          "paragraph_mrr5": 0.77981,
+          "article_hit1": 314,
+          "article_hit5": 334
+        },
+        "hybrid": {
+          "paragraph_hit1": 277,
+          "paragraph_hit5": 328,
+          "paragraph_mrr5": 0.851,
+          "article_hit1": 321,
+          "article_hit5": 339
+        },
+        "rerank": {
+          "paragraph_hit1": 304,
+          "paragraph_hit5": 336,
+          "paragraph_mrr5": 0.909381,
+          "article_hit1": 331,
+          "article_hit5": 342
+        }
+      },
+      "local_answer": {
+        "answered": 327,
+        "exact_match": 0,
+        "mean_token_f1": 0.15248,
+        "span_found": 241,
+        "gold_cited": 283,
+        "span_plus_citation": 237,
+        "negative_declined_open": 10,
+        "negative_declined_control": 14
+      },
+      "retrieval_ms": {
+        "median": 1731.4,
+        "p95": 3153.433
+      }
+    },
+    "train": {
+      "queries": 1020,
+      "answerable": 850,
+      "negative_probes": 170,
+      "retrieval_counts": {
+        "bm25": {
+          "paragraph_hit1": 611,
+          "paragraph_hit5": 756,
+          "paragraph_mrr5": 0.788176,
+          "article_hit1": 738,
+          "article_hit5": 812
+        },
+        "vector": {
+          "paragraph_hit1": 571,
+          "paragraph_hit5": 751,
+          "paragraph_mrr5": 0.754706,
+          "article_hit1": 742,
+          "article_hit5": 801
+        },
+        "hybrid": {
+          "paragraph_hit1": 648,
+          "paragraph_hit5": 791,
+          "paragraph_mrr5": 0.830588,
+          "article_hit1": 771,
+          "article_hit5": 827
+        },
+        "rerank": {
+          "paragraph_hit1": 749,
+          "paragraph_hit5": 821,
+          "paragraph_mrr5": 0.917549,
+          "article_hit1": 814,
+          "article_hit5": 839
+        }
+      },
+      "local_answer": {
+        "answered": 776,
+        "exact_match": 3,
+        "mean_token_f1": 0.149169,
+        "span_found": 606,
+        "gold_cited": 701,
+        "span_plus_citation": 600,
+        "negative_declined_open": 22,
+        "negative_declined_control": 27
+      },
+      "retrieval_ms": {
+        "median": 1717.72,
+        "p95": 2968.07
+      }
+    }
+  }
+}

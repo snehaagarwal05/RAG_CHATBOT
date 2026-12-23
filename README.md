@@ -4,6 +4,21 @@ Ask questions across PDFs, Word files, plain text, Markdown and images. Open a s
 
 ![Document workspace](docs/workspace.png)
 
+## SQuAD 2.0 benchmark
+
+Sift searched **120 article documents** for each of **1,440 human-written questions**. For the 1,200 questions with annotated answers, the reranked results placed the source paragraph first **1,053/1,200 (87.75%)** and within the top five **1,157/1,200 (96.42%)**.
+
+| Search method | Paragraph Hit@1 | Paragraph Hit@5 |
+|:--|--:|--:|
+| BM25 | 73.00% | 89.25% |
+| Vector | 67.83% | 88.75% |
+| Hybrid (RRF) | 77.08% | 93.25% |
+| Hybrid + rerank | 87.75% | 96.42% |
+
+Retrieval and answer quality differ. Local extracts contained a normalized reference span on **847/1,200 (70.58%)** of the answerable questions. When restricted to each annotated no-answer paragraph, the extractor declined **41/240 (17.08%)**. Answerability remains a limitation.
+
+This custom benchmark uses 35 dev and 85 train articles. The in-app evaluation still runs the smaller placement-notice demo. [Read the full report](reports/squad2/README.md) · [Inspect the per-query results](reports/squad2/queries.csv) · [Run the benchmark](scripts/benchmark_squad.py)
+
 ## Run on Windows
 
 Use **Code → Download ZIP** on GitHub and extract the complete archive to a short, writable path such as `D:\Sift`. You can also clone this repository. Use 64-bit Python 3.11 through 3.13. Double-click **Start_Sift.bat**. It creates a private virtual environment, installs packages, starts FastAPI and opens [the workspace](http://127.0.0.1:8000). Leave the window open until you finish. Use Ctrl+C to stop it.
@@ -58,7 +73,7 @@ The default `SIFT_ENCODER=neural` keeps embeddings local. Set `SIFT_ENCODER=gemi
 
 Ranking scores measure relevance. They are not calibrated probabilities. English is the main language of the local models. The keyword normalizer includes a few common Hinglish terms. No guarantee of full multilingual support is implied.
 
-## Reproduce the benchmark
+## Reproduce the 20-question in-app demo
 
 The built-in development set contains 12 pages across three fictional placement notices, 16 answerable questions and four questions without evidence. All four methods use the same corpus and page labels. The dataset was used during development, so report these as sample results only. Do not describe these figures as production answer accuracy or as a measured improvement over an earlier repository.
 
@@ -116,7 +131,7 @@ For a local container, run `docker compose up --build`. The compose file binds t
 | frontend | React source and npm lockfile |
 | web | Built assets served by FastAPI |
 | sample | Three fictional notices and the evaluation questions |
-| reports | Reproducible sample outputs |
+| reports | SQuAD 2.0 evaluation and in-app demo results |
 | tests | Integration tests for both modes |
 | scripts | Command-line benchmark |
 | docs | Screenshots and demo notes |
