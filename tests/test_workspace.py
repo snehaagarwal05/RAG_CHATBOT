@@ -209,6 +209,34 @@ class WorkspaceTest(unittest.TestCase):
         self.assertIn("87.50%", data["summary"])
         self.assertEqual(len(data["claims"]), 2)
 
+    def test_pay_evidence_below_second_rank(self):
+        self.sample()
+
+        def reordered(scope, question, model, method):
+            code = question.lower().split()[0]
+            pool = [r for r in scope if code in r["text"].lower()]
+            ranked = [
+                dict(r, cosine=0.5, bm25=0.0, rerank=None)
+                for r in sorted(pool, key=lambda r: r["page"])
+            ]
+            return {method: ranked[:5]}, "miss"
+
+        with patch.object(SearchScope, "search", reordered):
+            result = self.chat(
+                "Compare total compensation for cs-417 and CS-471."
+            ).json()
+        self.assertIn("84,000", result["summary"])
+        self.assertEqual([x["source"]["page"] for x in result["claims"]], [4, 4])
+
+    def test_comparison_respects_page_constraint(self):
+        self.sample()
+        result = self.chat(
+            "Compare total compensation for CS-417 and CS-471.", page=2
+        ).json()
+        self.assertNotIn("84,000", result["answer"])
+        self.assertNotIn("multiply", result["tools"])
+        self.assertTrue(all(x["page"] == 2 for x in result["trace"]))
+
     def test_deadline_comparison(self):
         self.sample()
         data = self.chat("Which closes earlier, CS-417 or AI-208?").json()

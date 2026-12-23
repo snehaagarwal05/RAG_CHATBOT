@@ -69,11 +69,11 @@ The [margin study](bands.json) sampled 400 separate SQuAD train examples outside
 
 | Concurrent clients | HTTP 200 in each mode | Exact cache hits in each mode | Lite p95 | Neural p95 |
 |---|---:|---:|---:|---:|
-| 10 | 10/10 | 0 | 46.04 ms | 813.99 ms |
-| 25 | 25/25 | 15 | 88.99 ms | 1,142.68 ms |
-| 50 | 50/50 | 50 | 176.33 ms | 160.25 ms |
+| 10 | 10/10 | 0 | 39.36 ms | 1,137.94 ms |
+| 25 | 25/25 | 15 | 74.61 ms | 1,790.74 ms |
+| 50 | 50/50 | 50 | 115.60 ms | 237.56 ms |
 
-One loopback FastAPI server per mode, one request per guest per burst after initialization, 20 repeated prompts and three shared sample PDFs. Bursts ran in ascending order. The final burst reused cached rankings throughout. HTTP success includes appropriate refusals. A production throughput estimate needs sustained, varied traffic with cold caches and larger private collections.
+One loopback FastAPI server per mode, one request per guest per burst after initialization, 20 repeated prompts and three shared sample PDFs. Bursts ran in ascending order while other tests shared the CPU. The final burst reused cached rankings throughout. HTTP success includes appropriate refusals. A production throughput estimate needs sustained, varied traffic with cold caches and larger private collections.
 
 ## Reproduce
 

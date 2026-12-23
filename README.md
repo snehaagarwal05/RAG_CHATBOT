@@ -156,7 +156,7 @@ The [Render blueprint](render.yaml) describes a sample-only Lite service with HT
 
 ## Verification
 
-Run `python -m unittest discover -s tests -v` for the default suite and `python scripts/verify_release.py` to check published scores. The release passed 115 tests in both the default and neural-enabled configurations locally. Workspace tests always use Lite to isolate business logic. Additional browser checks covered signup, comparisons, citations, history and mobile layout. PostgreSQL and Redis were exercised with local servers. Container execution requires a Docker engine.
+Run `python -m unittest discover -s tests -v` for the default suite and `python scripts/verify_release.py` to check published scores. The release passed 117 tests in both the default and neural-enabled configurations locally. Workspace tests always use Lite to isolate business logic. Additional browser checks covered signup, comparisons, citations, history and mobile layout. PostgreSQL and Redis were exercised with local servers. Container execution requires a Docker engine.
 
 ## Scope and privacy
 

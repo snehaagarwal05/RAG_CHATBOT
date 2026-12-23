@@ -20,8 +20,16 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .documents import MAX_BYTES, TESS, page_png
 from .evaluate import evaluate, seed
-from .search import Model, SearchScope, generated, local_answer, rewrite
-from .reasoning import compare, validate, calculator, common_languages
+from .search import (
+    CODE,
+    Model,
+    SearchScope,
+    generated,
+    identifiers,
+    local_answer,
+    rewrite,
+)
+from .reasoning import DUE, MONEY, compare, validate, calculator, common_languages
 from .bridge import bridge
 from .languages import expand
 from .workspace import Workspace, LIFE
@@ -327,14 +335,31 @@ def answer(req, body):
         hits = bridge(rows, q, hits)
         tools.append("linked search")
     # Resolve each operand against its own retrieved evidence.
-    codes = list(dict.fromkeys(re.findall(r"\b[A-Za-z]{1,8}-\d{2,8}\b", q)))
+    codes = list(dict.fromkeys(x.casefold() for x in CODE.findall(q)))
     if not body.gemini and len(codes) == 2:
         linked = []
         for code in codes:
-            sub = q.replace(codes[1 - codes.index(code)], "")
+            if MONEY.search(q):
+                sub = f"{code} monthly stipend pay per month duration"
+            elif DUE.search(q):
+                sub = f"{code} application closing date deadline"
+            else:
+                sub = " ".join(
+                    CODE.sub(
+                        lambda m: m[0] if m[0].casefold() == code else "", q
+                    ).split()
+                )
             part, _ = rows.search(sub, store.model, body.method)
-            linked.extend(part[body.method][:2])
-        unique = {r["id"]: r for r in [*hits, *linked]}
+            # A multilingual ranking can put the operand below the first two hits.
+            # Check all five within the same authorized selection and page filter.
+            linked.extend(
+                r for r in part[body.method] if code in identifiers(r["text"])
+            )
+        unique = {
+            r["id"]: r
+            for r in [*hits, *linked]
+            if identifiers(r["text"]).intersection(codes)
+        }
         hits = list(unique.values())
         tools.append("per-code search")
     searched = time.perf_counter()

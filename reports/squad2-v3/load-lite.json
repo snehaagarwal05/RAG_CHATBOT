@@ -4,75 +4,75 @@
     {
       "clients": 10,
       "http_200": 10,
-      "median_ms": 36.27,
-      "p95_ms": 46.04,
+      "median_ms": 30.38,
+      "p95_ms": 39.36,
       "rows": [
         {
           "status": 200,
-          "ms": 28.4,
+          "ms": 23.22,
           "id": "Q01",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 28.7,
+          "ms": 20.85,
           "id": "Q02",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 29.88,
+          "ms": 30.77,
           "id": "Q03",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 32.9,
+          "ms": 29.98,
           "id": "Q04",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 46.04,
+          "ms": 39.11,
           "id": "Q05",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 42.14,
+          "ms": 32.46,
           "id": "Q06",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 39.65,
+          "ms": 25.23,
           "id": "Q07",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 45.51,
+          "ms": 39.36,
           "id": "Q08",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 28.5,
+          "ms": 34.87,
           "id": "Q09",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 41.55,
+          "ms": 24.37,
           "id": "Q10",
           "cache": "miss",
           "answered": true
@@ -82,180 +82,180 @@
     {
       "clients": 25,
       "http_200": 25,
-      "median_ms": 64.55,
-      "p95_ms": 88.99,
+      "median_ms": 47.2,
+      "p95_ms": 74.61,
       "rows": [
         {
           "status": 200,
-          "ms": 88.99,
+          "ms": 37.07,
           "id": "Q01",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 84.21,
+          "ms": 34.76,
           "id": "Q02",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 64.55,
+          "ms": 27.94,
           "id": "Q03",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 94.16,
+          "ms": 33.86,
           "id": "Q04",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 56.06,
+          "ms": 30.43,
           "id": "Q05",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 42.07,
+          "ms": 45.53,
           "id": "Q06",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 74.9,
+          "ms": 53.55,
           "id": "Q07",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 41.56,
+          "ms": 37.2,
           "id": "Q08",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 86.06,
+          "ms": 54.43,
           "id": "Q09",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 43.33,
+          "ms": 40.95,
           "id": "Q10",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 58.13,
+          "ms": 43.42,
           "id": "Q11",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 87.78,
+          "ms": 40.37,
           "id": "Q12",
           "cache": "miss",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 48.0,
+          "ms": 67.09,
           "id": "Q13",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 51.52,
+          "ms": 71.7,
           "id": "Q14",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 83.09,
+          "ms": 65.64,
           "id": "Q15",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 42.26,
+          "ms": 50.87,
           "id": "Q16",
           "cache": "miss",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 60.43,
+          "ms": 47.2,
           "id": "Q17",
           "cache": "miss",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 67.31,
+          "ms": 44.47,
           "id": "Q18",
           "cache": "miss",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 71.94,
+          "ms": 59.88,
           "id": "Q19",
           "cache": "miss",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 86.92,
+          "ms": 57.42,
           "id": "Q20",
           "cache": "miss",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 52.5,
+          "ms": 74.61,
           "id": "Q01",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 76.15,
+          "ms": 74.17,
           "id": "Q02",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 48.5,
+          "ms": 31.92,
           "id": "Q03",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 33.52,
+          "ms": 74.79,
           "id": "Q04",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 81.43,
+          "ms": 56.41,
           "id": "Q05",
           "cache": "exact",
           "answered": true
@@ -265,355 +265,355 @@
     {
       "clients": 50,
       "http_200": 50,
-      "median_ms": 129.84,
-      "p95_ms": 176.33,
+      "median_ms": 102.56,
+      "p95_ms": 115.6,
       "rows": [
         {
           "status": 200,
-          "ms": 129.62,
+          "ms": 86.2,
           "id": "Q01",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 89.16,
+          "ms": 86.74,
           "id": "Q02",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 82.54,
+          "ms": 86.31,
           "id": "Q03",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 94.16,
+          "ms": 57.73,
           "id": "Q04",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 144.91,
+          "ms": 56.08,
           "id": "Q05",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 146.55,
+          "ms": 58.8,
           "id": "Q06",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 127.3,
+          "ms": 79.33,
           "id": "Q07",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 148.07,
+          "ms": 115.04,
           "id": "Q08",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 105.86,
+          "ms": 112.59,
           "id": "Q09",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 170.48,
+          "ms": 85.17,
           "id": "Q10",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 118.06,
+          "ms": 60.04,
           "id": "Q11",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 121.21,
+          "ms": 57.48,
           "id": "Q12",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 152.92,
+          "ms": 92.33,
           "id": "Q13",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 155.79,
+          "ms": 59.02,
           "id": "Q14",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 156.37,
+          "ms": 109.88,
           "id": "Q15",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 123.99,
+          "ms": 63.91,
           "id": "Q16",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 153.7,
+          "ms": 63.38,
           "id": "Q17",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 127.0,
+          "ms": 63.34,
           "id": "Q18",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 120.26,
+          "ms": 104.04,
           "id": "Q19",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 81.59,
+          "ms": 103.79,
           "id": "Q20",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 157.02,
+          "ms": 79.19,
           "id": "Q01",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 91.32,
+          "ms": 106.96,
           "id": "Q02",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 145.22,
+          "ms": 69.33,
           "id": "Q03",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 84.99,
+          "ms": 70.61,
           "id": "Q04",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 147.1,
+          "ms": 65.1,
           "id": "Q05",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 131.45,
+          "ms": 61.67,
           "id": "Q06",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 77.69,
+          "ms": 66.39,
           "id": "Q07",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 74.04,
+          "ms": 64.74,
           "id": "Q08",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 130.07,
+          "ms": 104.7,
           "id": "Q09",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 124.7,
+          "ms": 104.32,
           "id": "Q10",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 126.15,
+          "ms": 104.42,
           "id": "Q11",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 132.23,
+          "ms": 104.06,
           "id": "Q12",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 180.88,
+          "ms": 103.85,
           "id": "Q13",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 142.99,
+          "ms": 109.94,
           "id": "Q14",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 101.74,
+          "ms": 103.11,
           "id": "Q15",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 105.09,
+          "ms": 117.86,
           "id": "Q16",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 100.46,
+          "ms": 104.32,
           "id": "Q17",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 166.95,
+          "ms": 110.95,
           "id": "Q18",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 179.36,
+          "ms": 114.21,
           "id": "Q19",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 133.78,
+          "ms": 99.46,
           "id": "Q20",
           "cache": "exact",
           "answered": false
         },
         {
           "status": 200,
-          "ms": 133.44,
+          "ms": 110.77,
           "id": "Q01",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 176.33,
+          "ms": 115.77,
           "id": "Q02",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 103.06,
+          "ms": 102.01,
           "id": "Q03",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 164.62,
+          "ms": 111.13,
           "id": "Q04",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 105.2,
+          "ms": 109.16,
           "id": "Q05",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 70.25,
+          "ms": 101.16,
           "id": "Q06",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 176.26,
+          "ms": 106.25,
           "id": "Q07",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 172.75,
+          "ms": 111.31,
           "id": "Q08",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 89.2,
+          "ms": 114.36,
           "id": "Q09",
           "cache": "exact",
           "answered": true
         },
         {
           "status": 200,
-          "ms": 172.4,
+          "ms": 115.6,
           "id": "Q10",
           "cache": "exact",
           "answered": true
