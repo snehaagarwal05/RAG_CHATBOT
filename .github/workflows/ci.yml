@@ -18,6 +18,11 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.txt
+      - name: Enable the real OCR test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+          tesseract --list-langs | grep -Fx eng
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python scripts/verify_release.py
@@ -47,3 +52,34 @@ jobs:
           trap 'docker logs sift-ci && docker rm -f sift-ci' EXIT
           curl -fsS --retry 20 --retry-connrefused --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/healthz
           curl -fsS -H 'Content-Type: application/json' -d '{"question":"What is the stipend for CS-417?"}' http://127.0.0.1:8000/api/chat | python -c 'import json,sys; assert json.load(sys.stdin)["claims"]'
+
+      - name: Exercise account storage and counters with PostgreSQL and Redis
+        env:
+          SIFT_POSTGRES_PASSWORD: ci-validation-only
+          COMPOSE_PROJECT_NAME: siftci
+          COMPOSE_FILE: compose.yaml:compose.server.yaml
+        run: |
+          trap 'docker compose down -v' EXIT
+          docker compose up -d --wait --wait-timeout 90 postgres redis
+          docker run --rm -i --network siftci_default \
+            -e DATABASE_URL="postgresql://sift:$SIFT_POSTGRES_PASSWORD@postgres/sift" \
+            -e REDIS_URL=redis://redis:6379/0 sift:ci python - <<'PYTHON'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from backend.workspace import Workspace
+          with TemporaryDirectory() as folder:
+              store = Workspace(Path(folder))
+              try:
+                  assert store.pg and store.cache.ping()
+                  token = store.login("ci-sample", "test-session-123", signup=True)
+                  uid, _ = store.identify(token)
+                  store.remember(uid, "test", {"question": "Which file?"})
+                  assert store.history(uid, "test") == [{"question": "Which file?"}]
+                  assert store.limit(uid, 1) and not store.limit(uid, 1)
+                  store.identify(token, revoke=True)
+                  assert store.identify(token) is None
+                  store.forget(uid, "test")
+                  assert not store.threads(uid)
+              finally:
+                  store.close()
+          PYTHON
