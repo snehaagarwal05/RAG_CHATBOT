@@ -56,7 +56,7 @@ Local search needs no API key. Enabling Gemini answers sends the question and se
 
 ## How well does it work?
 
-On the reported SQuAD 2.0 development subset, the annotated paragraph appeared in the first five results for **95.1%** of 350 answerable questions. **72.3%** received an exact answer. For 250 of 350, both the answer and citation were correct. On 70 separate no-answer controls with the paragraph supplied, the reader declined 59 times.
+On 350 answerable SQuAD 2.0 development questions, the annotated paragraph appeared in the top five for **90.0% with BM25** and **95.1% after reranking**. [Compare all four rankings](docs/ENGINEERING_DECISIONS.md#where-retrieval-improves). **72.3%** received an exact answer. For 250 of 350, both the answer and citation were correct. On 70 separate no-answer controls with the paragraph supplied, the reader declined 59 times.
 
 These scores describe different parts of the pipeline. The reader was fine-tuned on SQuAD. The [full report](reports/squad2-v3/README.md) separates development and training examples, includes regressions and describes the other retrieval datasets.
 
