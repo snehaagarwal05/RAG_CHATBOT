@@ -94,6 +94,16 @@ def facts(hit, kind):
         yield amount, quote
 
 
+def comparison_rows(hit, kind):
+    """In a shared passage, accept only self-contained rows led by one code."""
+    if len(identifiers(hit["text"])) <= 1:
+        return
+    for value, quote in facts(hit, kind):
+        code = CODE.match(quote)
+        if code and len(CODE.findall(quote)) == 1:
+            yield code.group().casefold(), value, quote
+
+
 def compare(question, hits):
     """Return a calculation and its source operands, or defer to ordinary search."""
     codes = list(dict.fromkeys(x.casefold() for x in CODE.findall(question)))
@@ -102,8 +112,6 @@ def compare(question, hits):
         and len(codes) != 2
         and not (codes and MONEY.search(question))
     ):
-        return None
-    if len(codes) > 2:
         return None
     if MONEY.search(question):
         kind = (
@@ -115,6 +123,9 @@ def compare(question, hits):
         kind = "dates"
     else:
         return None
+    if len(codes) > 2 and (kind == "dates" or not COMPARE.search(question)):
+        return None
+    hits = list(hits)
     found = {}
     for hit in hits:
         ids = identifiers(hit["text"])
@@ -125,6 +136,12 @@ def compare(question, hits):
             continue
         for value, quote in facts(hit, kind):
             found.setdefault(label, {}).setdefault(value, (hit, quote))
+    # Keep the original single-role path when it covers the full request.
+    if len(codes) >= 2 and set(found) != set(codes):
+        for hit in hits:
+            for label, value, quote in comparison_rows(hit, kind):
+                if label in codes:
+                    found.setdefault(label, {}).setdefault(value, (hit, quote))
     if any(len(v) > 1 for v in found.values()):
         items = [
             {"text": q, "source": source(h, q)}
@@ -136,7 +153,8 @@ def compare(question, hits):
             items,
             ["conflict"],
         )
-    if len(found) != 2 or codes and set(codes) != set(found):
+    expected = max(2, len(codes))
+    if len(found) != expected or (codes and set(codes) != set(found)):
         return None
     items = []
     values = {}
@@ -144,8 +162,15 @@ def compare(question, hits):
         value, (h, q) = next(iter(found[label].items()))
         items.append({"text": q, "source": source(h, q)})
         values[label.upper() if CODE.fullmatch(label) else label] = value
-    if len(values) != 2:
+    if len(values) != expected:
         return None
+    if expected > 2:
+        ordered = sorted(values, key=values.get, reverse=True)
+        amounts = ", ".join(
+            f"{key} INR {values[key]:,.2f}".removesuffix(".00") for key in ordered
+        )
+        steps = ["multiply", "rank"] if kind == "total" else ["rank"]
+        return f"{kind.title()} pay, highest first — {amounts}.", items, steps
     if kind == "dates":
         a, b = sorted(values, key=lambda k: values[k][0])
         if values[a][1] != values[b][1]:

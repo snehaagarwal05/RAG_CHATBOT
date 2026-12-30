@@ -1,0 +1,2 @@
+QA-812 pays INR 30,000 per month for 3 months.
+QA-821 pays INR 24,000 per month for 5 months.
