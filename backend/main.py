@@ -336,7 +336,9 @@ def answer(req, body):
         tools.append("linked search")
     # Resolve each operand against its own retrieved evidence.
     codes = list(dict.fromkeys(x.casefold() for x in CODE.findall(q)))
-    if not body.gemini and len(codes) == 2:
+    # Bound extra searches to five roles, even on long pasted questions.
+    pay_group = 3 <= len(codes) <= 5 and MONEY.search(q)
+    if not body.gemini and (len(codes) == 2 or pay_group):
         linked = []
         for code in codes:
             if MONEY.search(q):
